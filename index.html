@@ -169,6 +169,16 @@ html.pdev nav a[data-v=eintrag],html.pdev nav a[data-v=insights]{display:none}
 .flowc i{border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--mens);display:block}
 .flowc button[aria-pressed=true]{background:var(--mens);border-color:var(--mens);color:#fff}.flowc button[aria-pressed=true] i{background:#fff}
 .chip.more{border-style:dashed;color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:7px}
+.ico{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chip:not([aria-pressed=true]) .ico{color:var(--c,var(--soft))}
+.chip[style*="--lut"]:not([aria-pressed=true]) .ico,.chip[style*="--foll"]:not([aria-pressed=true]) .ico{filter:saturate(1.6) brightness(.78)}
+.bdg{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.bdg .ico{width:18px;height:18px;filter:saturate(1.4) brightness(.8)}
+:root[data-theme=dark] .bdg .ico{filter:none}
+.chip.sug{border-style:dashed;color:var(--soft)}.chip.sug .ico{color:var(--soft)}
+.sugl{font-size:13px;color:var(--soft);margin:12px 0 8px}
+.tag2{font-size:11px;font-weight:700;border-radius:999px;padding:2px 7px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .medrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .medrow .chip{display:inline-flex;align-items:center;gap:8px}
 .medrow .x{border:0;background:var(--mens);color:#fff;border-radius:50%;width:26px;height:26px;font-weight:700;line-height:1;display:grid;place-items:center;margin-right:-6px}
@@ -622,7 +632,7 @@ function rToday(){
       <button data-q="mood"><i style="background:var(--lut)"></i>Wie geht's dir?</button>
     </div>
     ${peri}
-    ${(settings.meds||[]).length?`<div class="card"><h3>Medikamente heute</h3>${medHTML(t,true)}<p class="hint" style="margin-top:8px">Antippen zum Abhaken.</p></div>`:''}
+    ${(settings.meds||[]).length?`<div class="card"><h3 style="display:flex;align-items:center;gap:8px">${bdg('pill','var(--foll)')}Medikamente heute</h3>${medHTML(t,true)}<p class="hint" style="margin-top:8px">Antippen zum Abhaken.</p></div>`:''}
     <div class="card phase">
       <span class="tag" style="background:${PH[ph].c}">${PH[ph].n}</span>
       <h3>${tip.t}</h3><p style="margin:0">${tip.p}</p>
@@ -677,19 +687,81 @@ function rCal(){
 }
 
 /* ---------- Eintrag ---------- */
+/* ---------- Icons (eigene Linien-Icons, 24×24) ---------- */
+const FACE=(m,e)=>`<circle cx="12" cy="12" r="9"/>${e??'<path d="M9 10h.01M15 10h.01" stroke-width="2.6"/>'}<path d="${m}"/>`;
+const DROP='M12 3.5s-6 6.8-6 10.8a6 6 0 0 0 12 0c0-4-6-10.8-6-10.8z';
+const HEART='M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z';
+const MOON='M19.5 14.5A7.8 7.8 0 1 1 9.5 4.5a6.3 6.3 0 0 0 10 10z';
+const bat=n=>`<rect x="3" y="7.5" width="16" height="9" rx="2"/><path d="M21 11v2"/>${[...Array(n)].map((_,i)=>`<path d="M${6+i*2.6} 10.3v3.4" stroke-width="1.9"/>`).join('')}`;
+const ICONS={
+ glücklich:FACE('M8 14.2c1.1 1.5 2.4 2.2 4 2.2s2.9-.7 4-2.2'),
+ ruhig:FACE('M9.5 15.3h5','<path d="M7.8 10.2q1.2 1.2 2.4 0M13.8 10.2q1.2 1.2 2.4 0"/>'),
+ energiegeladen:FACE('M8 13.5h8a4 4 0 0 1-8 0z'),
+ verliebt:`<path d="${HEART}"/>`,
+ gereizt:FACE('M9 16h6','<path d="M7.5 8.3l3 1.4M16.5 8.3l-3 1.4M9 11h.01M15 11h.01" stroke-width="2"/>'),
+ traurig:FACE('M8 16.6c1.1-1.5 2.4-2.2 4-2.2s2.9.7 4 2.2'),
+ ängstlich:FACE('M8 16q1-1.2 2 0t2 0t2 0t2 0','<path d="M7.8 7.6l2.6-.8M16.2 7.6l-2.6-.8M9 10.5h.01M15 10.5h.01" stroke-width="2"/>'),
+ sensibel:FACE('M9.5 15.4c.8.6 1.6.9 2.5.9','<path d="M9 10h.01M15 10h.01" stroke-width="2.6"/><path d="M16 12.2s-1 1.3-1 2a1 1 0 0 0 2 0c0-.7-1-2-1-2z"/>'),
+ gestresst:FACE('M8 15.6l1.6-1 1.6 1 1.6-1 1.6 1 1.6-1','<path d="M8 9l2 1.2-2 1.2M16 9l-2 1.2 2 1.2"/>'),
+ antriebslos:FACE('M9.5 15.5h5','<path d="M7.8 10.4h3M13.2 10.4h3"/>'),
+ Krämpfe:'<path d="M13.5 3 6.5 13h5l-1 8 7-10.5h-5l1-7.5z"/>',
+ Kopfschmerzen:'<circle cx="12" cy="13.5" r="6.5"/><path d="M12 3v2M5.5 5.5 7 7M18.5 5.5 17 7M9.5 13.2l2-1 1 2 2-1"/>',
+ Rückenschmerzen:'<path d="M12 3v18"/><rect x="9" y="4.5" width="6" height="3" rx="1.2"/><rect x="9" y="10.5" width="6" height="3" rx="1.2"/><rect x="9" y="16.5" width="6" height="3" rx="1.2"/>',
+ Brustspannen:'<path d="M3.5 11a4.3 4.3 0 0 0 8.5 0M12 11a4.3 4.3 0 0 0 8.5 0M7.8 13.6h.01M16.2 13.6h.01" /><path d="M5 7.5q3-2 7 0q4-2 7 0"/>',
+ Blähbauch:'<path d="M12 3.5a6 6 0 0 1 6 6c0 3.8-2.8 6.5-6 6.5s-6-2.7-6-6.5a6 6 0 0 1 6-6z"/><path d="M11 16h2l-1 1.8zM12 17.8c-.6 1.2.6 1.8 0 3.2"/>',
+ 'Unreine Haut':'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="9.5" r="1.1"/><circle cx="15" cy="11" r=".9"/><circle cx="11" cy="15" r="1.3"/>',
+ Müdigkeit:`<path d="${MOON}"/>`,
+ Übelkeit:'<path d="M3.5 9q2.1-2 4.2 0t4.3 0 4.3 0 4.2 0M3.5 15q2.1-2 4.2 0t4.3 0 4.3 0 4.2 0"/>',
+ Heißhunger:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9h.01M14.5 8.5h.01M15 14h.01M9.5 14.5h.01M12 11.5h.01" stroke-width="2.4"/>',
+ Schlafprobleme:'<path d="M4 5.5h5l-5 6h5M13 11h4l-4 5h4M18 3.5h3l-3 3.5h3"/>',
+ Verdauung:'<path d="M7 4h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8a3 3 0 0 1 0 6"/>',
+ Sodbrennen:'<path d="M12 3c1 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 2.3-4.4 0 2 .9 3.1 2 3.1 0-3-.9-5.2.2-8.2z"/>',
+ Wassereinlagerungen:`<path d="${DROP}"/><path d="M9 14.5a3 3 0 0 0 3 3"/>`,
+ Kindsbewegungen:'<ellipse cx="9" cy="14.5" rx="3" ry="4.5"/><circle cx="7.8" cy="7.5" r="1"/><circle cx="10.2" cy="7" r="1"/><ellipse cx="16" cy="11" rx="2.6" ry="4"/><circle cx="15" cy="4.8" r=".9"/><circle cx="17.2" cy="4.6" r=".9"/>',
+ Senkwehen:'<path d="M12 4v11M7 10.5 12 15l5-4.5M5 20h14"/>',
+ Hitzewallungen:'<path d="M9 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M11 9v6.5"/><path d="M18 9V3.5M16 5.5l2-2 2 2"/>',
+ Nachtschweiß:`<path d="M15 12.5A6.5 6.5 0 1 1 6.5 4a5.2 5.2 0 0 0 8.5 8.5z"/><path d="M18.5 13s-2 2.4-2 3.8a2 2 0 0 0 4 0c0-1.4-2-3.8-2-3.8z"/>`,
+ Gelenkschmerzen:'<path d="M8.5 4a2.2 2.2 0 1 0-1.6 3.8L16.2 17a2.2 2.2 0 1 0 3.8 1.6 2.2 2.2 0 1 0-1.6-3.8L9.1 5.6A2.2 2.2 0 0 0 8.5 4z"/>',
+ Vergesslichkeit:'<path d="M9.2 9a2.9 2.9 0 1 1 4 2.7c-.8.3-1.2 1-1.2 1.8v.7M12 17.5h.01"/><circle cx="12" cy="12" r="9"/>',
+ Herzklopfen:'<path d="M3 12.5h4l2-4 3 8 2-4h7"/>',
+ 'Trockene Schleimhäute':`<path d="${DROP}"/><path d="M4 4l16 16"/>`,
+ Schmierblutung:`<path d="${DROP}"/>`,
+ trocken:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+ feucht:'<path d="M12 7s-3.5 4-3.5 6.4a3.5 3.5 0 0 0 7 0C15.5 11 12 7 12 7z"/>',
+ cremig:'<path d="M6.5 16.5a3.5 3.5 0 0 1 .8-6.9 5 5 0 0 1 9.5 1.2 3 3 0 0 1-.3 5.7z"/>',
+ wässrig:'<path d="M8 5s-3 3.5-3 5.6a3 3 0 0 0 6 0C11 8.5 8 5 8 5zM16 11s-3 3.5-3 5.6a3 3 0 0 0 6 0c0-2.1-3-5.6-3-5.6z"/>',
+ spinnbar:'<circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="17" r="2.3"/><path d="M7.8 8.5c3 1.5 5.2 5.2 8.4 7"/>',
+ negativ:'<rect x="8" y="2.5" width="8" height="19" rx="2"/><path d="M10.5 13h3"/>',
+ positiv:'<rect x="8" y="2.5" width="8" height="19" rx="2"/><path d="M10.5 13h3M12 11.5v3"/>',
+ Peak:'<path d="M3 19h18M5 17l4.5-5 3 3L19 6"/><path d="M15 6h4v4"/>',
+ keiner:'<circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/>',
+ geschützt:'<path d="M12 3 5 6v5.5c0 4.5 3 7.7 7 9.5 4-1.8 7-5 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+ ungeschützt:`<path d="${HEART}"/>`,
+ bat1:bat(1),bat2:bat(2),bat3:bat(3),bat4:bat(4),bat5:bat(5),
+ pill:'<path d="M9 20.5a5.2 5.2 0 0 1-3.7-8.9l6.3-6.3a5.2 5.2 0 0 1 7.4 7.4l-6.3 6.3A5.2 5.2 0 0 1 9 20.5z"/><path d="m8.5 8.5 7 7"/>',
+ drop:`<path d="${DROP}"/>`,mood:FACE('M8 14.2c1.1 1.5 2.4 2.2 4 2.2s2.9-.7 4-2.2'),sym:'<path d="M3 12h4l2-5 3 10 2-5h7"/>',
+ pain:bat(3),temp:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/>',test:'<rect x="8" y="2.5" width="8" height="19" rx="2"/><path d="M8 9h8M10.5 14h3"/>',
+ love:`<path d="${HEART}"/><path d="M17.5 3.5a2.5 2.5 0 0 0 3 3 3 3 0 1 1-3-3z"/>`,note:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',plus:'<path d="M12 5v14M5 12h14"/>'
+};
+const ic=n=>ICONS[n]?`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`:'';
+const icK=(k,v)=>k==='energy'?ic('bat'+v):ic(v);
+const bdg=(n,c)=>`<span class="bdg" style="--c:${c}">${ic(n)}</span>`;
+const MEDSUG={zyklus:[['Pille',0],['Ibuprofen',1],['Paracetamol',1],['Magnesium',0],['Eisen',0],['Folsäure',0],['Vitamin D',0]],schwanger:[['Folsäure',0],['Jod',0],['Eisen',0],['Magnesium',0],['Vitamin D',0],['Omega-3',0]],peri:[['Magnesium',0],['Vitamin D',0],['Calcium',0],['Hormonpräparat',0],['Ibuprofen',1]]};
 function chips(k,opts,val,multi,col){
-  return `<div class="chips" data-k="${k}" ${multi?'data-multi':''}>${opts.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${multi?(val||[]).includes(o):val===o}" ${col?`style="--c:${col}"`:''}>${esc(o)}</button>`).join('')}</div>`;
+  return `<div class="chips" data-k="${k}" ${multi?'data-multi':''}>${opts.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${multi?(val||[]).includes(o):val===o}" ${col?`style="--c:${col}"`:''}>${icK(k,o)}${esc(o)}</button>`).join('')}</div>`;
 }
 const more=new Set(),openSec=new Set();let medEdit=false,medAdd=false;
 function pick(k,list,cur,n){const c={};Object.values(st().days).forEach(x=>(x[k]||[]).forEach(v=>c[v]=(c[v]||0)+1));
   const s=[...list].sort((a,b)=>(c[b]||0)-(c[a]||0));if(more.has(k))return s;const top=s.slice(0,n);(cur||[]).forEach(v=>{if(!top.includes(v))top.push(v)});return top}
 function chipsP(k,list,cur,n,col){const sh=pick(k,list,cur,n),rest=list.length-sh.length;
-  return `<div class="chips" data-k="${k}" data-multi>${sh.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${(cur||[]).includes(o)}" style="--c:${col}">${esc(o)}</button>`).join('')}${rest>0?`<button type="button" class="chip more" data-more="${k}">+ ${rest} weitere</button>`:more.has(k)&&list.length>n?`<button type="button" class="chip more" data-more="${k}">weniger</button>`:''}</div>`}
+  return `<div class="chips" data-k="${k}" data-multi>${sh.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${(cur||[]).includes(o)}" style="--c:${col}">${ic(o)}${esc(o)}</button>`).join('')}${rest>0?`<button type="button" class="chip more" data-more="${k}">+ ${rest} weitere</button>`:more.has(k)&&list.length>n?`<button type="button" class="chip more" data-more="${k}">weniger</button>`:''}</div>`}
 function medHTML(d,inHeute){const {days,settings}=st(),taken=days[d]?.meds||[],meds=settings.meds||[];
-  return `<div class="medrow">${meds.map((x,i)=>`<button type="button" class="chip ${inHeute?'hm':'em'}" data-v="${esc(x.n)}" aria-pressed="${taken.includes(x.n)}" style="--c:var(--foll)">${esc(x.n)}${medEdit&&!inHeute?`<span class="x" data-mdel="${i}" role="button" aria-label="${esc(x.n)} entfernen">×</span>`:''}</button>`).join('')}
-  ${inHeute?'':`<button type="button" class="chip more" id="m-addbtn">+ Medikament</button>`}</div>
-  ${!inHeute&&medAdd?`<div class="madd"><input type="text" id="m-new" placeholder="z. B. Pille, Eisen, Folsäure" aria-label="Name des Medikaments" maxlength="40"><input type="time" id="m-time" value="08:00" aria-label="Uhrzeit für die Erinnerung"><button class="btn" id="m-save">Speichern</button></div><p class="hint">Die Uhrzeit nutzt Lunaria für die Erinnerung in der Kalenderdatei.</p>`:''}`}
-function sec(id,title,sum,body){return`<details class="sec" data-sec="${id}" ${openSec.has(id)?'open':''}><summary>${title}<span class="sm">${sum||''}</span></summary><div class="bd">${body}</div></details>`}
+  const have=new Set(meds.map(x=>x.n.toLowerCase())),sug=(MEDSUG[settings.mode]||MEDSUG.zyklus).filter(x=>!have.has(x[0].toLowerCase()));
+  return `<div class="medrow">${meds.map((x,i)=>`<button type="button" class="chip ${inHeute?'hm':'em'}" data-v="${esc(x.n)}" aria-pressed="${taken.includes(x.n)}" style="--c:var(--foll)">${ic('pill')}${esc(x.n)}${x.b?'<span class="tag2">bei Bedarf</span>':''}${medEdit&&!inHeute?`<span class="x" data-mdel="${i}" role="button" aria-label="${esc(x.n)} entfernen">×</span>`:''}</button>`).join('')}</div>
+  ${inHeute?'':`${sug.length&&!medEdit?`<p class="sugl">${meds.length?'Weitere Vorschläge':'Antippen zum Hinzufügen und Abhaken'}</p><div class="medrow">${sug.map(x=>`<button type="button" class="chip sug" data-sug="${esc(x[0])}" data-b="${x[1]}">${ic('plus')}${esc(x[0])}</button>`).join('')}<button type="button" class="chip sug" id="m-addbtn">${ic('note')}Eigenes</button></div>`:`<div class="medrow" style="margin-top:8px"><button type="button" class="chip sug" id="m-addbtn">${ic('plus')}Eigenes Medikament</button></div>`}`}
+  ${!inHeute&&medAdd?`<div class="madd"><input type="text" id="m-new" placeholder="Name, z. B. L-Thyroxin" aria-label="Name des Medikaments" maxlength="40"><input type="time" id="m-time" value="08:00" aria-label="Uhrzeit für die Erinnerung"><label class="chk" style="min-height:44px"><input type="checkbox" id="m-bed">nur bei Bedarf</label><button class="btn" id="m-save">Speichern</button></div><p class="hint">Die Uhrzeit nutzt Lunaria für die tägliche Erinnerung im Kalender. Medikamente „bei Bedarf“ bekommen keine Erinnerung.</p>`:''}`}
+const SECI={body:['pain','var(--foll)'],temp:['temp','var(--ov)'],test:['test','var(--fert)'],more:['love','var(--acc)'],note:['note','var(--lut)']};
+function sec(id,title,sum,body){return`<details class="sec" data-sec="${id}" ${openSec.has(id)?'open':''}><summary>${bdg(SECI[id][0],SECI[id][1])}${title}<span class="sm">${sum||''}</span></summary><div class="bd">${body}</div></details>`}
 function rEntry(){
   const {days,settings}=st(),e=days[sel]||{},t=today(),preg=settings.mode==='schwanger';
   const syms=preg?SYM.schwanger:settings.mode==='peri'?[...SYM.base,...SYM.peri]:SYM.base;
@@ -704,10 +776,10 @@ function rEntry(){
   <div class="dnav"><button class="ib" data-day="-1" aria-label="Vorheriger Tag">‹</button><h2>${sel===t?'Heute':fD(sel,{weekday:'long',day:'numeric',month:'long'})}</h2><button class="ib" data-day="1" aria-label="Nächster Tag" ${sel>=t?'disabled style="opacity:.3"':''}>›</button></div>
   ${ph?`<p class="muted" style="text-align:center;margin:-8px 0 16px">${PH[ph].n}${c?`, Zyklustag ${diff(c.s,sel)+1}`:''}</p>`:''}
   <div class="ent">
-   ${preg?'':`<div class="erow" id="g-flow"><h3>Blutung</h3><div class="flowc" data-k="flow">${fl.map(o=>`<button type="button" class="fbtn" data-v="${o}" aria-pressed="${e.flow===o}"><i style="width:${fs[o]}px;height:${fs[o]}px"></i>${o==='Schmierblutung'?'Schmier&shy;blutung':o}</button>`).join('')}</div></div>`}
-   <div class="erow" id="g-mood"><h3>Stimmung</h3>${chipsP('mood',MOODS,e.mood,5,'var(--lut)')}</div>
-   <div class="erow" id="g-sym"><h3>Symptome</h3>${chipsP('sym',syms,e.sym,6,'var(--ov)')}</div>
-   <div class="erow" id="g-med"><h3>Medikamente${meds.length?`<button class="lk" id="m-edit">${medEdit?'Fertig':'Bearbeiten'}</button>`:''}</h3>${medHTML(sel)}</div>
+   ${preg?'':`<div class="erow" id="g-flow"><h3>${bdg('drop','var(--mens)')}Blutung</h3><div class="flowc" data-k="flow">${fl.map(o=>`<button type="button" class="fbtn" data-v="${o}" aria-pressed="${e.flow===o}"><i style="width:${fs[o]}px;height:${fs[o]}px"></i>${o==='Schmierblutung'?'Schmier&shy;blutung':o}</button>`).join('')}</div></div>`}
+   <div class="erow" id="g-mood"><h3>${bdg('mood','var(--lut)')}Stimmung</h3>${chipsP('mood',MOODS,e.mood,5,'var(--lut)')}</div>
+   <div class="erow" id="g-sym"><h3>${bdg('sym','var(--ov)')}Symptome</h3>${chipsP('sym',syms,e.sym,6,'var(--ov)')}</div>
+   <div class="erow" id="g-med"><h3>${bdg('pill','var(--foll)')}Medikamente${meds.length?`<button class="lk" id="m-edit">${medEdit?'Fertig':'Bearbeiten'}</button>`:''}</h3>${medHTML(sel)}</div>
   </div>
   <div class="ent" style="margin-top:12px;padding-top:0;padding-bottom:0">
    ${sec('body','Schmerz und Energie',sBody,`<div><h4>Schmerzstärke</h4><div class="rng"><input type="range" id="f-pain" min="0" max="10" value="${e.pain??0}" aria-label="Schmerzstärke 0 bis 10"><output id="o-pain">${e.pain??0}</output></div></div>
@@ -927,7 +999,7 @@ function rMore(){
    <label class="chk"><input type="checkbox" id="r-period" ${settings.remPeriod?'checked':''}>Periode: einen Tag vorher</label>
    <label class="chk"><input type="checkbox" id="r-fert" ${settings.remFert?'checked':''}>Fruchtbares Fenster und Eisprung</label>
    <label class="chk"><input type="checkbox" id="r-temp" ${settings.remTemp?'checked':''}>Täglich ans Temperaturmessen erinnern</label><div class="fld" style="margin:0 0 8px 32px"><label for="r-time" class="small muted">Uhrzeit</label><input type="time" id="r-time" value="${settings.remTime}"></div>
-   ${meds.length?`<p class="small muted">Dazu täglich: ${meds.map(x=>esc(x.n)).join(', ')}</p>`:''}
+   ${meds.filter(x=>!x.b).length?`<p class="small muted">Dazu täglich: ${meds.filter(x=>!x.b).map(x=>esc(x.n)).join(', ')}</p>`:''}
    <button class="btn" id="r-ics" style="margin-top:8px">Erinnerungen in den Kalender</button>
    <p class="hint">Enthält die nächsten 6 prognostizierten Zyklen. Nach ein paar neuen Zyklen einfach neu erzeugen.</p></div>
   <div class="card"><h3>Bericht für die Frauenärztin</h3><p class="muted small">Übersicht der letzten sechs Zyklen mit Längen, Schmerzen, Eisprung, Auffälligkeiten und Symptomen. Ideal zum Mitnehmen in die Praxis.</p><a class="btn" href="#bericht" style="text-decoration:none;display:inline-block">Bericht öffnen</a></div>
@@ -962,7 +1034,7 @@ function remEvents(forPartner){
     if(u.s&&(forPartner||settings.remPeriod))ev.push({s:u.s,e:u.pe,t:forPartner?'Periode (Prognose)':'Periode erwartet',al:forPartner?null:'-PT15H'});
     if(settings.mode==='zyklus'&&(forPartner||settings.remFert)){ev.push({s:u.fs,e:u.fe,t:'Fruchtbares Fenster',al:forPartner?null:'-PT15H'});if(!forPartner)ev.push({s:u.ov,t:'Eisprung (Prognose)'})}
   });
-  if(!forPartner)(settings.meds||[]).forEach(x=>ev.push({s:add(today(),1),time:x.t||'08:00',rr:'FREQ=DAILY',t:x.n+' einnehmen',al:'PT0M'}));
+  if(!forPartner)(settings.meds||[]).filter(x=>!x.b).forEach(x=>ev.push({s:add(today(),1),time:x.t||'08:00',rr:'FREQ=DAILY',t:x.n+' einnehmen',al:'PT0M'}));
   if(!forPartner&&settings.remTemp)ev.push({s:add(today(),1),time:settings.remTime,rr:'FREQ=DAILY',t:'Temperatur messen',al:'PT0M'});
   return ev;
 }
@@ -1070,9 +1142,10 @@ document.addEventListener('click',async ev=>{
   if(b.classList.contains('fbtn')){const v=b.dataset.v,cur=st().days[sel]?.flow;upd('flow',cur===v?null:v);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===(cur===v?'':v)));return}
   if(ev.target.closest('.x[data-mdel]')){const s=st().settings,i=+ev.target.closest('.x').dataset.mdel,n=s.meds[i];s.meds=s.meds.filter((_,k)=>k!==i);saveSettings();rEntry();toast(n.n+' entfernt','Rückgängig',()=>{s.meds.splice(i,0,n);saveSettings();rEntry()});return}
   if(b.classList.contains('em')||b.classList.contains('hm')){if(medEdit&&b.classList.contains('em'))return;const d=b.classList.contains('hm')?t:sel,ex=st().days[d]||{},a=new Set(ex.meds||[]),v=b.dataset.v;a.has(v)?a.delete(v):a.add(v);saveDay(d,{...ex,meds:[...a]});M=null;b.setAttribute('aria-pressed',a.has(v));if(b.classList.contains('hm')&&a.has(v))toast(v+' abgehakt');return}
+  if(b.dataset.sug){const s=st().settings,n=b.dataset.sug;s.meds=[...(s.meds||[]),{n,t:'08:00',b:b.dataset.b==='1'?1:0}];saveSettings();const ex=st().days[sel]||{};saveDay(sel,{...ex,meds:[...new Set([...(ex.meds||[]),n])]});M=null;rEntry();toast(n+' hinzugefügt und abgehakt','Rückgängig',()=>{s.meds=s.meds.filter(x=>x.n!==n);saveSettings();const e2=st().days[sel]||{};saveDay(sel,{...e2,meds:(e2.meds||[]).filter(x=>x!==n)});rEntry()});return}
   if(b.id==='m-addbtn'){medAdd=!medAdd;rEntry();if(medAdd)setTimeout(()=>$('#m-new')?.focus(),30);return}
   if(b.id==='m-edit'){medEdit=!medEdit;rEntry();return}
-  if(b.id==='m-save'){const n=$('#m-new').value.trim();if(!n){toast('Bitte gib einen Namen ein');return}const s=st().settings;if((s.meds||[]).some(x=>x.n.toLowerCase()===n.toLowerCase())){toast('Gibt es schon');return}s.meds=[...(s.meds||[]),{n,t:$('#m-time').value||'08:00'}];saveSettings();medAdd=false;rEntry();toast(n+' hinzugefügt');return}
+  if(b.id==='m-save'){const n=$('#m-new').value.trim();if(!n){toast('Bitte gib einen Namen ein');return}const s=st().settings;if((s.meds||[]).some(x=>x.n.toLowerCase()===n.toLowerCase())){toast('Gibt es schon');return}s.meds=[...(s.meds||[]),{n,t:$('#m-time').value||'08:00',b:$('#m-bed').checked?1:0}];saveSettings();medAdd=false;rEntry();toast(n+' hinzugefügt');return}
   if(b.id==='e-del'){const bk={...(st().days[sel]||{})},d=sel;saveDay(d,null);M=null;rEntry();toast('Eintrag gelöscht','Rückgängig',()=>{saveDay(d,bk);M=null;rEntry()});return}
   if(b.dataset.q==='meds'){const e=st().days[t]||{};upd('meds',[...new Set([...(e.meds||[]),...st().settings.meds.map(x=>x.n)])]);render();toast('Abgehakt');return}
   if(b.dataset.mdel){const s=st().settings;s.meds=s.meds.filter((_,i)=>i!==+b.dataset.mdel);saveSettings();rMore();return}

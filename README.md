@@ -101,7 +101,9 @@ Tippe unten auf **+ Eintrag**. Der Eintrag ist in zwei Ebenen aufgeteilt, damit 
 **Auf einen Blick**, für jeden Tag:
 - **Blutung**: Schmierblutung, leicht, mittel oder stark. Die Größe des Tropfens zeigt die Stärke.
 - **Stimmung** und **Symptome**: Lunaria zeigt zuerst die, die du am häufigsten einträgst. Über **„+ weitere“** siehst du alle.
-- **Medikamente**: Antippen zum Abhaken.
+- **Medikamente**: Antippen zum Abhaken, dazu immer eine Vorauswahl gängiger Mittel.
+
+Jede Option hat ein eigenes Symbol, damit du sie schneller erkennst.
 
 **Bei Bedarf aufklappen:**
 - **Schmerz und Energie**: Schmerzstärke 0 bis 10, Energie 1 bis 5
@@ -120,10 +122,16 @@ Zugeklappte Bereiche zeigen rechts eine Kurzfassung dessen, was du eingetragen h
 
 ## Medikamente und Pille
 
-- **Hinzufügen:** Im Eintrag bei „Medikamente“ auf **+ Medikament** tippen, Namen eingeben und eine Uhrzeit für die Erinnerung wählen.
-- **Abhaken:** Auf der Startseite unter „Medikamente heute“ oder im Eintrag antippen.
-- **Entfernen:** Im Eintrag auf **Bearbeiten** tippen und beim Medikament auf **×**. Mit Rückgängig lässt sich das kurz zurücknehmen.
-- **Erinnerung:** Unter **Mehr → Erinnerungen in den Kalender** landen alle Medikamente mit ihrer Uhrzeit als tägliche Erinnerung im Kalender.
+- **Vorauswahl:** Im Eintrag schlägt Lunaria unter „Medikamente“ immer gängige Mittel vor, passend zur Lebensphase:
+  - Zyklus: Pille, Ibuprofen, Paracetamol, Magnesium, Eisen, Folsäure, Vitamin D
+  - Schwangerschaft: Folsäure, Jod, Eisen, Magnesium, Vitamin D, Omega-3
+  - Perimenopause: Magnesium, Vitamin D, Calcium, Hormonpräparat, Ibuprofen
+
+  Ein Tipp auf einen Vorschlag fügt ihn zu deiner Liste hinzu und hakt ihn für den Tag direkt ab.
+- **Eigenes Medikament:** über **Eigenes** Namen und Uhrzeit eingeben. Mit „nur bei Bedarf“ gibt es keine tägliche Erinnerung.
+- **Abhaken:** auf der Startseite unter „Medikamente heute“ oder im Eintrag antippen.
+- **Entfernen:** im Eintrag auf **Bearbeiten** tippen und beim Medikament auf **×**. Mit Rückgängig lässt sich das kurz zurücknehmen.
+- **Erinnerung:** Unter **Mehr → Erinnerungen in den Kalender** landen alle regelmäßigen Medikamente mit ihrer Uhrzeit als tägliche Erinnerung im Kalender. Schmerzmittel aus der Vorauswahl sind als „bei Bedarf“ markiert.
 
 ---
 
