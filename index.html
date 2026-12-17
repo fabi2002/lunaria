@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9e9e4">
+<title>Lunaria Zyklus</title>
+<meta name="claude:search" content="Eine persönliche Zyklus-App im Browser zum Tracken von Periode, Symptomen, Stimmung, Basaltemperatur und Zervixschleim. Zeigt den Zyklus als Blütenring, Kalender mit Prognosen, fruchtbare Tage, Temperaturkurve, Muster-Insights, Partner-Ansicht und Kalender-Erinnerungen. Mit Modi für Zyklus, Schwangerschaft und Perimenopause. Ähnlich wie Periodentracker oder Menstruationskalender, in weichen Rosé- und Lavendeltönen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f9e9e4,#1e1219);--bg2:light-dark(#f3dcd5,#28171f);--card:light-dark(#fffaf8,#2c1a23);--ink:light-dark(#3b1d2e,#f7e5ec);--soft:light-dark(#7d5868,#c9a7b6);--line:light-dark(#ecd2ca,#432a36);
+--mens:#d4466a;--foll:light-dark(#f2b49b,#c98a74);--fert:light-dark(#b7a4e6,#9d88d6);--ov:#7f63cf;--lut:light-dark(#e6a6c2,#c07c9b);--acc:#d4466a;--r:22px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,5vw,36px)}h3{font-size:21px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--ov);outline-offset:2px}
+.muted{color:var(--soft)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;padding:calc(env(safe-area-inset-top) + 18px) 20px 6px;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.brand{font-family:Fraunces,serif;font-variation-settings:"SOFT" 100;font-size:26px;font-weight:600;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px}
+#hdate{margin-left:auto;font-size:14px;color:var(--soft);text-align:right}
+#sync{display:block;font-size:12px}
+.blob{position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none}
+.b1{width:340px;height:340px;background:var(--lut);top:-120px;right:-80px}
+.b2{width:300px;height:300px;background:var(--fert);bottom:10%;left:-140px;opacity:.35}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;text-decoration:none;color:var(--soft);font-size:12px;font-weight:600;border-radius:14px}
+nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current=page]{color:var(--acc)}
+nav a.plus span.pl{width:46px;height:46px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;margin-top:-18px;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 40%,transparent)}
+nav a.plus svg{stroke:#fff}
+main{max-width:1180px;margin:0 auto;padding:8px 20px calc(env(safe-area-inset-bottom) + 110px)}
+.view{display:none}.view.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@media(min-width:900px){nav{position:sticky;top:0;bottom:auto;max-width:640px;margin:8px auto 0;border:1px solid var(--line);border-radius:999px;padding:4px}nav a{flex-direction:row;gap:8px;font-size:14px;min-height:44px;border-radius:999px}nav a[aria-current=page]{background:color-mix(in srgb,var(--acc) 12%,transparent)}nav a.plus span.pl{width:30px;height:30px;margin:0}nav a.plus span.pl svg{width:18px;height:18px}main{padding-bottom:60px}}
+.card{background:var(--card);border-radius:var(--r);padding:20px;border:1px solid var(--line)}
+.btn{border:0;border-radius:999px;padding:12px 20px;min-height:44px;font-weight:600;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.soft{background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.demo{background:var(--ov);color:#fff;border-radius:14px;padding:10px 14px;margin:6px 0 12px;display:none;align-items:center;gap:10px;font-size:14px}
+.demo.on{display:flex}.demo button{margin-left:auto;flex:none;background:#fff;color:var(--ov);border:0;border-radius:999px;padding:8px 14px;font-weight:700;min-height:40px}
+</style>
+
+<div class="blob b1"></div><div class="blob b2"></div>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="var(--acc)"><ellipse cx="16" cy="7" rx="4" ry="6.5"/><ellipse cx="16" cy="25" rx="4" ry="6.5" fill="var(--fert)"/><ellipse cx="7" cy="16" rx="6.5" ry="4" fill="var(--foll)"/><ellipse cx="25" cy="16" rx="6.5" ry="4" fill="var(--lut)"/></g><circle cx="16" cy="16" r="3.4" fill="var(--card)"/></svg>Lunaria</div>
+  <div id="hdate"><span id="today-l"></span><span id="sync" class="muted"></span></div>
+</header>
+
+<nav aria-label="Hauptnavigation">
+  <a href="#heute" data-v="heute"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Heute</a>
+  <a href="#kalender" data-v="kalender"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Kalender</a>
+  <a href="#eintrag" data-v="eintrag" class="plus"><span class="pl"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Eintrag</a>
+  <a href="#insights" data-v="insights"><svg viewBox="0 0 24 24"><path d="M4 19c3-1 4-9 8-9s4 5 8 3"/><path d="M4 4v15h16"/></svg>Insights</a>
+  <a href="#mehr" data-v="mehr"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mehr</a>
+</nav>
+
+<main>
+<div class="demo" id="demobar">Du siehst Beispieldaten. Nichts davon wird gespeichert. <button id="demo-end">Beenden</button></div>
+
+<style>
+.today{display:grid;gap:18px}
+@media(min-width:900px){.today{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+.bloom{position:relative;display:grid;place-items:center;padding:6px 0 0}
+.bloom svg{width:min(100%,440px);height:auto;overflow:visible}
+.bloom .ctr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+.ctr .big{font-family:Fraunces,serif;font-variation-settings:"SOFT" 100;font-size:clamp(44px,12vw,64px);font-weight:600;line-height:1}
+.ctr .ph{font-weight:700;margin-top:6px}
+.ctr .nx{font-size:14px;color:var(--soft);margin-top:2px}
+.petal{transition:opacity .2s}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px}
+.strip div{padding:8px 0;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.strip i{display:block;width:12px;height:12px;border-radius:50%;margin:5px auto 0}
+.strip .t{border-color:var(--ink)}
+.banner{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--fert) 22%,var(--card));font-size:15px}
+.banner b{font-weight:700}.banner.rose{background:color-mix(in srgb,var(--mens) 14%,var(--card))}
+.banner button{margin-left:auto;flex:none}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick button{border:1px solid var(--line);background:var(--card);border-radius:18px;min-height:76px;padding:10px;font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.quick i{width:14px;height:14px;border-radius:50%}
+.phase h3{margin:2px 0 8px}
+.phase .tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.tips{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.tips li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;font-size:15px}
+.tips b{color:var(--soft);font-weight:600}
+.preg{display:grid;gap:10px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.kv b{display:block;font-family:Fraunces,serif;font-variation-settings:"SOFT" 100;font-size:26px;font-weight:600;line-height:1.1}
+.kv span{font-size:13px;color:var(--soft)}
+</style>
+<section class="view" id="v-heute"><div class="today" id="today"></div></section>
+
+<style>
+.calhead{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.calhead h2{flex:1}
+.ib{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .wd{text-align:center;font-size:12px;color:var(--soft);font-weight:600;padding-bottom:4px}
+.cal button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:transparent;position:relative;font-weight:600;font-size:15px;display:grid;place-items:center;padding:0}
+.cal .o{opacity:.3}
+.cal .flow{background:var(--mens);color:#fff}
+.cal .pmens{border:2px dashed var(--mens);color:var(--mens)}
+.cal .fert{background:color-mix(in srgb,var(--fert) 40%,transparent)}
+.cal .ov{background:var(--ov);color:#fff}
+.cal .spot::before{content:"";position:absolute;top:5px;width:6px;height:6px;border-radius:50%;background:var(--mens)}
+.cal .log::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6}
+.cal .td{outline:2px solid var(--ink);outline-offset:2px}
+.cal .sel{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ov)}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--soft);margin:14px 0}
+.key span{display:flex;align-items:center;gap:6px}.key i{width:14px;height:14px;border-radius:50%}
+.calwrap{display:grid;gap:18px}
+@media(min-width:900px){.calwrap{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}}
+.daysum dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0}
+.daysum dt{color:var(--soft);font-size:14px}.daysum dd{margin:0}
+</style>
+<section class="view" id="v-kalender"></section>
+
+<style>
+.dnav{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
+.dnav h2{flex:1;text-align:center;font-size:clamp(22px,5vw,30px)}
+.form{display:grid;gap:14px}
+@media(min-width:900px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form .wide{grid-column:1/-1}}
+.grp h3{font-size:18px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:9px 15px;min-height:44px;font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--c,var(--acc));border-color:var(--c,var(--acc));color:#fff}
+.rng{display:flex;align-items:center;gap:12px}
+.rng input{flex:1;accent-color:var(--acc);height:44px}
+.rng output{font-weight:700;width:2.5em;text-align:right}
+.fld{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fld input[type=number],.fld input[type=time],.fld input[type=date],textarea,select{font-size:16px;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;min-height:44px}
+.fld input[type=number]{width:120px}
+textarea{width:100%;min-height:90px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+</style>
+<section class="view" id="v-eintrag"></section>
+
+<style>
+.ins{display:grid;gap:18px}
+@media(min-width:900px){.ins{grid-template-columns:repeat(2,minmax(0,1fr))}.ins .wide{grid-column:1/-1}}
+.bars{display:grid;gap:10px;margin-top:12px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:16px;border-radius:999px;background:var(--bg2);overflow:hidden;display:flex}
+.bar .tr i{display:block;height:100%}
+.bar b{text-align:right}
+#tchart{width:100%;height:240px;display:block;margin-top:8px}
+.pat{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.pat li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.pat i{flex:none;width:12px;height:12px;border-radius:50%;transform:translateY(1px)}
+</style>
+<section class="view" id="v-insights"></section>
+
+<style>
+.more{display:grid;gap:18px}
+@media(min-width:900px){.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.seg{display:flex;background:var(--bg2);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;border:0;background:transparent;border-radius:999px;min-height:42px;padding:6px 12px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(59,29,46,.15)}
+.pcard{border-radius:var(--r);padding:20px;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2))}
+.pcard h3{font-size:26px;margin:4px 0 8px}
+.pcard p{margin:6px 0}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(30,18,25,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .in{background:var(--card);width:min(560px,100%);border-radius:28px 28px 0 0;padding:26px 22px calc(env(safe-area-inset-bottom) + 24px);max-height:92vh;overflow:auto}
+@media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:28px}}
+.sheet label{display:block;font-weight:600;margin:16px 0 6px}
+</style>
+<section class="view" id="v-mehr"></section>
+</main>
+
+<div class="sheet" id="onb" role="dialog" aria-modal="true" aria-labelledby="onb-h"><div class="in">
+  <h2 id="onb-h">Willkommen bei Lunaria</h2>
+  <p class="muted">Ein paar Angaben genügen für deine ersten Prognosen. Mit jedem Zyklus, den du einträgst, werden sie genauer.</p>
+  <label for="o-start">Wann hat deine letzte Periode begonnen?</label>
+  <div class="fld"><input type="date" id="o-start"></div>
+  <label for="o-cl">Wie lang ist dein Zyklus ungefähr? (Tage)</label>
+  <div class="fld"><input type="number" id="o-cl" min="18" max="60" value="28"></div>
+  <label for="o-pl">Wie lange dauert deine Periode? (Tage)</label>
+  <div class="fld"><input type="number" id="o-pl" min="1" max="12" value="5"></div>
+  <div class="row" style="margin-top:22px"><button class="btn" id="o-go">Loslegen</button><button class="btn ghost" id="o-demo">Erst Beispieldaten ansehen</button></div>
+  <p class="hint">Deine Einträge sind privat und nur für dich sichtbar. Lunaria ist kein Verhütungsmittel und ersetzt keine ärztliche Beratung.</p>
+</div></div>
+
+<div class="sheet" id="conf" role="dialog" aria-modal="true"><div class="in">
+  <h3 id="conf-t"></h3><p id="conf-p" class="muted"></p>
+  <div class="row"><button class="btn" id="conf-ok"></button><button class="btn ghost" id="conf-no">Abbrechen</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="imp" accept="application/json,.json" hidden>
+
+<script>
+{
+/* ---------- Grundlagen ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const today=()=>ds(new Date());
+const fD=(s,o)=>pd(s).toLocaleDateString('de-DE',o||{day:'numeric',month:'short'});
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+
+const FLOW=['leicht','mittel','stark'];
+const PH={mens:{n:'Menstruation',c:'var(--mens)'},foll:{n:'Follikelphase',c:'var(--foll)'},fert:{n:'Fruchtbare Tage',c:'var(--fert)'},ov:{n:'Eisprung',c:'var(--ov)'},lut:{n:'Lutealphase',c:'var(--lut)'}};
+const TIPS={
+ mens:{t:'Dein Körper erneuert sich',p:'Östrogen und Progesteron sind auf dem Tiefpunkt. Viele fühlen sich jetzt müder und nach innen gekehrt. Das ist kein Mangel an Disziplin, sondern Biologie.',l:[['Bewegung','Spazieren, Yoga, sanftes Dehnen. Wärme auf dem Bauch löst Krämpfe.'],['Ernährung','Eisenreich essen: Linsen, Hirse, grünes Blattgemüse, dazu Vitamin C.'],['Für dich','Plane Puffer ein und sag öfter mal Nein.']],s:'Rücksicht und Wärme helfen jetzt am meisten: Wärmflasche, Tee, weniger Termine.'},
+ foll:{t:'Die Energie kommt zurück',p:'Östrogen steigt, und mit ihm oft Laune, Neugier und Belastbarkeit. Eine gute Zeit für Neues.',l:[['Bewegung','Kraft- und Intervalltraining fallen jetzt oft leichter.'],['Ernährung','Frisches, Fermentiertes und viel Gemüse unterstützen den Aufbau.'],['Für dich','Starte Projekte, plane, probiere aus.']],s:'Gute Zeit für gemeinsame Pläne und Unternehmungen.'},
+ fert:{t:'Dein fruchtbares Fenster',p:'Spermien können bis zu fünf Tage überleben, deshalb zählen auch die Tage vor dem Eisprung. Der Zervixschleim wird klarer und dehnbarer.',l:[['Beobachten','Achte auf spinnbaren, eiweißartigen Schleim. Er zeigt die Hochphase an.'],['Bewegung','Hohe Leistungsfähigkeit: ideal für intensive Einheiten.'],['Für dich','Viele fühlen sich jetzt besonders gesellig und selbstbewusst.']],s:'Fruchtbare Tage: Falls kein Kinderwunsch besteht, gemeinsam an sichere Verhütung denken.'},
+ ov:{t:'Eisprung',p:'Die Eizelle ist etwa 12 bis 24 Stunden befruchtungsfähig. Danach steigt die Basaltemperatur um rund 0,2 bis 0,5 °C.',l:[['Beobachten','Miss morgens deine Temperatur, um den Anstieg zu bestätigen.'],['Körper','Ein leichtes Ziehen im Unterbauch (Mittelschmerz) ist häufig.'],['Für dich','Die Energie ist meist auf dem Höhepunkt.']],s:'Höchste Fruchtbarkeit. Energie und Lust sind oft auf dem Höhepunkt.'},
+ lut:{t:'Ruhiger werden',p:'Progesteron dominiert. Gegen Ende können PMS-Symptome wie Spannungsgefühl, Heißhunger oder Gereiztheit auftreten.',l:[['Bewegung','Moderates Ausdauertraining, Pilates, Schwimmen.'],['Ernährung','Komplexe Kohlenhydrate, Magnesium (Nüsse, Haferflocken, Kakao) gegen Heißhunger.'],['Für dich','Mehr Schlaf, weniger Koffein, früher abschalten.']],s:'Oft etwas dünnhäutiger. Geduld, Snacks und Ruhe kommen jetzt gut an.'}
+};
+const MOODS=['glücklich','ruhig','energiegeladen','verliebt','gereizt','traurig','ängstlich','sensibel','gestresst','antriebslos'];
+const SYM={base:['Krämpfe','Kopfschmerzen','Rückenschmerzen','Brustspannen','Blähbauch','Unreine Haut','Müdigkeit','Übelkeit','Heißhunger','Schlafprobleme','Verdauung'],
+ schwanger:['Übelkeit','Sodbrennen','Müdigkeit','Rückenschmerzen','Wassereinlagerungen','Kindsbewegungen','Senkwehen','Schlafprobleme','Heißhunger'],
+ peri:['Hitzewallungen','Nachtschweiß','Gelenkschmerzen','Vergesslichkeit','Herzklopfen','Trockene Schleimhäute']};
+const MUC=['trocken','feucht','cremig','wässrig','spinnbar'];
+const FRUIT={4:'ein Mohnsamen',5:'ein Sesamkorn',6:'eine Linse',7:'eine Heidelbeere',8:'eine Himbeere',9:'eine Kirsche',10:'eine Erdbeere',11:'eine Feige',12:'eine Limette',13:'eine Erbsenschote',14:'eine Zitrone',15:'ein Apfel',16:'eine Avocado',17:'eine Birne',18:'eine Paprika',19:'eine Mango',20:'eine Banane',21:'eine Karotte',22:'eine Papaya',23:'eine Grapefruit',24:'ein Maiskolben',25:'ein Blumenkohl',26:'ein Salatkopf',27:'ein Brokkoli',28:'eine Aubergine',29:'ein Butternusskürbis',30:'ein Weißkohl',31:'eine Kokosnuss',32:'eine Ananas',33:'eine große Ananas',34:'eine Cantaloupe-Melone',35:'eine Honigmelone',36:'ein Römersalat',37:'ein Mangold-Bund',38:'eine Lauchstange',39:'eine Mini-Wassermelone',40:'ein kleiner Kürbis'};
+
+/* ---------- Zustand & Speicher ---------- */
+const DEF={mode:'zyklus',cycleLen:28,periodLen:5,seedStart:null,lmp:null,onboarded:false,remTime:'07:00',remTemp:true,remPeriod:true,remFert:true};
+const S={settings:{...DEF},days:{}};
+let demo=null;const st=()=>demo||S;
+const LS='lunaria-v1';
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){Object.assign(S.settings,j.settings||{});S.days=j.days||{}}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let col=null;const pend={};
+const setSync=t=>{$('#sync').textContent=t};
+function push(id,val){
+  if(!col)return;clearTimeout(pend[id]);
+  pend[id]=setTimeout(async()=>{try{const r=col.doc(id);val?await r.set(val):await r.delete()}catch(e){setSync('Speichern fehlgeschlagen, lokal gesichert')}delete pend[id]},450);
+}
+function clean(e){
+  const o={};for(const[k,v]of Object.entries(e||{})){if(v===''||v==null||v===false||(Array.isArray(v)&&!v.length))continue;o[k]=v}
+  return Object.keys(o).length?o:null;
+}
+function saveDay(date,e){
+  const c=clean(e);
+  if(demo){c?demo.days[date]=c:delete demo.days[date];return}
+  c?S.days[date]=c:delete S.days[date];saveLocal();push('d'+date,c?{...c,date}:null);
+}
+function saveSettings(){if(demo)return;saveLocal();push('settings',{...S.settings})}
+
+/* ---------- Zyklusmodell ---------- */
+let M=null;
+function model(){
+  if(M)return M;
+  const {days,settings}=st(),t=today();
+  const isF=s=>FLOW.includes(days[s]?.flow);
+  const starts=Object.keys(days).filter(isF).sort().filter(s=>!isF(add(s,-1))&&!isF(add(s,-2)));
+  if(settings.seedStart&&!starts.some(s=>Math.abs(diff(s,settings.seedStart))<=6))starts.push(settings.seedStart);
+  starts.sort();
+  const plen={};starts.forEach(s=>{let k=0;while(isF(add(s,k)))k++;plen[s]=k});
+  const lens=[];for(let i=1;i<starts.length;i++)lens.push({s:starts[i-1],len:diff(starts[i-1],starts[i]),p:plen[starts[i-1]]});
+  const valid=lens.filter(x=>x.len>=15&&x.len<=60).slice(-6);
+  const avgC=valid.length?Math.round(mean(valid.map(x=>x.len))):+settings.cycleLen||28;
+  const pv=starts.filter(s=>diff(s,t)>=10).map(s=>plen[s]).filter(x=>x>0&&x<=12).slice(-6);
+  const avgP=pv.length?Math.round(mean(pv)):+settings.periodLen||5;
+  const past=starts.filter(s=>s<=t),cur=past[past.length-1]||null;
+  let base=null,late=0;
+  if(cur){const exp=add(cur,avgC);late=Math.max(0,diff(exp,t));base=late>0?add(t,1):exp}
+  M={isF,starts,plen,lens,valid,avgC,avgP,cur,base,late,t,ci:{}};
+  return M;
+}
+function shiftOf(s,len){
+  const {days}=st(),pts=[];
+  for(let i=0;i<len;i++){const d=add(s,i),e=days[d];if(e?.temp&&!e.dist)pts.push([d,+e.temp])}
+  for(let i=6;i+2<pts.length;i++){
+    const cover=Math.max(...pts.slice(i-6,i).map(p=>p[1]));
+    const a=pts[i][1],b=pts[i+1][1],c=pts[i+2][1];
+    if(a>cover&&b>cover&&c>cover&&(c>=cover+.2||(pts[i+3]&&pts[i+3][1]>cover)))return{d:pts[i][0],cover:Math.round(cover*100)/100};
+  }
+  return null;
+}
+function cyc(date){
+  const m=model();if(m.ci[date])return m.ci[date];
+  if(!m.starts.length||date<m.starts[0])return null;
+  let s,len,pred=false,nx=null;
+  if(date>=m.base){const k=Math.floor(diff(m.base,date)/m.avgC);s=add(m.base,k*m.avgC);len=m.avgC;pred=true}
+  else{s=m.starts.filter(x=>x<=date).pop();nx=m.starts.find(x=>x>date);len=nx?diff(s,nx):diff(s,m.base)}
+  let pLen=pred?m.avgP:(m.plen[s]||m.avgP);
+  if(s===m.cur&&diff(s,m.t)<m.avgP)pLen=Math.max(pLen,m.avgP);
+  const sh=pred?null:shiftOf(s,len);
+  const ov=sh?add(sh.d,-1):add(s,(nx?len:m.avgC)-14);
+  const r={s,len,pred,pLen,ov,fs:add(ov,-5),fe:add(ov,1),sh};
+  return m.ci[date]=r;
+}
+function phase(date){
+  const c=cyc(date);if(!c)return null;
+  const d=diff(c.s,date);
+  if(d<c.pLen)return'mens';if(date===c.ov)return'ov';
+  if(date>=c.fs&&date<=c.fe)return'fert';return date<c.fs?'foll':'lut';
+}
+function upcoming(n){ // nächste n Perioden + Fenster
+  const m=model(),out=[];if(!m.base)return out;
+  for(let k=0;k<n;k++){const s=add(m.base,k*m.avgC),ov=add(s,m.avgC-14);out.push({s,pe:add(s,m.avgP-1),ov,fs:add(ov,-5),fe:add(ov,1)})}
+  const c=cyc(m.t);if(c&&c.fs>m.t)out.unshift({s:null,ov:c.ov,fs:c.fs,fe:c.fe});
+  return out;
+}
+
+/* ---------- Routing ---------- */
+const VIEWS=['heute','kalender','eintrag','insights','mehr'];
+let view='heute',sel=today(),calM=today().slice(0,7);
+function go(){
+  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'heute';
+  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  render();scrollTo(0,0);
+}
+addEventListener('hashchange',go);
+let later=false;
+function render(){
+  M=null;later=false;
+  $('#today-l').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  $('#demobar').classList.toggle('on',!!demo);
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
+  ({heute:rToday,kalender:rCal,eintrag:rEntry,insights:rIns,mehr:rMore})[view]();
+}
+function soft(){const a=document.activeElement;if(a&&a.matches('input,textarea,select')&&a.closest('main')){later=true;return}render()}
+addEventListener('focusout',()=>setTimeout(()=>{if(later)render()},50));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
+
+/* ---------- Heute ---------- */
+function bloom(c,t){
+  const n=c.len,R=112,petals=[];
+  for(let i=0;i<n;i++){
+    const d=add(c.s,i),ph=phase(d)||'lut',a=i/n*360,isT=d===t;
+    const L=isT?62:46,W=Math.max(5,Math.min(13,560/n))*(isT?1.5:1),past=d<t;
+    petals.push(`<g transform="rotate(${a} 150 150)"><ellipse class="petal" cx="150" cy="${150-R+L/2-18}" rx="${W/2}" ry="${L/2}" fill="${PH[ph].c}" opacity="${past||isT?1:.5}" ${isT?'stroke="var(--ink)" stroke-width="2.5"':''}/></g>`);
+  }
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="Zyklusblüte: Tag ${diff(c.s,t)+1} von ${n}"><circle cx="150" cy="150" r="78" fill="var(--card)"/>${petals.join('')}</svg>`;
+}
+function banners(){
+  const m=model(),{days,settings}=st(),t=m.t,b=[];
+  if(settings.mode==='schwanger')return'';
+  if(m.late>0)b.push(['rose',`Deine Periode ist <b>${m.late} ${m.late>1?'Tage':'Tag'}</b> später als erwartet.`,'Periode eintragen','flow']);
+  else if(m.base){const k=diff(t,m.base);if(k>=0&&k<=3)b.push(['rose',k===0?'Deine Periode wird <b>heute</b> erwartet.':`Periode in <b>${k} ${k>1?'Tagen':'Tag'}</b> erwartet. Pack schon mal Produkte ein.`,'Periode eintragen','flow'])}
+  const c=cyc(t);if(c&&settings.mode==='zyklus'){if(t===add(c.fs,-1))b.push(['',`Morgen beginnt dein <b>fruchtbares Fenster</b>.`]);else if(t===c.fs)b.push(['',`Heute beginnt dein <b>fruchtbares Fenster</b>.`])}
+  const recentTemp=Object.keys(days).some(d=>days[d].temp&&diff(d,t)<=10&&d<t);
+  if(recentTemp&&!days[t]?.temp)b.push(['','Schon <b>Temperatur gemessen</b>? Am besten direkt nach dem Aufwachen.','Eintragen','temp']);
+  return b.map(x=>`<div class="banner ${x[0]}"><span>${x[1]}</span>${x[2]?`<button class="btn soft" data-q="${x[3]}">${x[2]}</button>`:''}</div>`).join('');
+}
+function rToday(){
+  const m=model(),{settings,days}=st(),t=m.t,el=$('#today');
+  if(settings.mode==='schwanger')return rPreg(el);
+  const c=cyc(t);
+  if(!c){el.innerHTML=`<div class="card"><h2>Starte mit deiner letzten Periode</h2><p class="muted">Trag ein, wann deine letzte Periode begonnen hat. Daraus berechnet Lunaria Phasen, fruchtbare Tage und die nächste Periode.</p><button class="btn" id="go-onb">Periode eintragen</button></div>`;return}
+  const ph=phase(t),day=diff(c.s,t)+1,toN=m.base?diff(t,m.base):null;
+  const nx=m.late>0?`${m.late} ${m.late>1?'Tage':'Tag'} verspätet`:toN===0?'Periode heute erwartet':`Periode in ${toN} ${toN>1?'Tagen':'Tag'}`;
+  const tip=TIPS[ph];
+  const strip=[...Array(7)].map((_,i)=>{const d=add(t,i),p=phase(d)||'lut';return`<div class="${i?'':'t'}">${pd(d).toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<br><b>${pd(d).getDate()}</b><i style="background:${PH[p].c}"></i></div>`}).join('');
+  let peri='';
+  if(settings.mode==='peri'){
+    const hot=Object.keys(days).filter(d=>diff(d,t)<=30&&(days[d].sym||[]).some(s=>s==='Hitzewallungen'||s==='Nachtschweiß')).length;
+    peri=`<div class="kv"><div><b>${diff(m.cur,t)}</b><span>Tage seit der letzten Periode</span></div><div><b>${hot}</b><span>Tage mit Hitzewallungen oder Nachtschweiß (30 Tage)</span></div></div><p class="hint">In der Perimenopause schwanken Zykluslängen stark. Prognosen sind deshalb nur grobe Richtwerte.</p>`;
+  }
+  el.innerHTML=`
+  <div>
+    <div class="bloom">${bloom(c,t)}<div class="ctr"><div><div class="muted small">Zyklustag</div><div class="big">${day}</div><div class="ph" style="color:${PH[ph].c}">${PH[ph].n}</div><div class="nx">${nx}</div></div></div></div>
+    <div class="strip" aria-label="Die nächsten 7 Tage">${strip}</div>
+  </div>
+  <div style="display:grid;gap:14px">
+    ${banners()}
+    <div class="quick">
+      <button data-q="flow"><i style="background:var(--mens)"></i>${m.isF(t)?'Blutung bearbeiten':'Periode heute'}</button>
+      <button data-q="temp"><i style="background:var(--ov)"></i>Temperatur</button>
+      <button data-q="mood"><i style="background:var(--lut)"></i>Wie geht's dir?</button>
+    </div>
+    ${peri}
+    <div class="card phase">
+      <span class="tag" style="background:${PH[ph].c}">${PH[ph].n}</span>
+      <h3>${tip.t}</h3><p style="margin:0">${tip.p}</p>
+      <ul class="tips">${tip.l.map(x=>`<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ul>
+    </div>
+  </div>`;
+}
+function rPreg(el){
+  const {settings}=st(),t=today(),lmp=settings.lmp||model().cur||t,d=Math.max(0,diff(lmp,t)),w=Math.floor(d/7),dd=d%7,et=add(lmp,280),left=diff(t,et);
+  const tri=w<13?1:w<27?2:3,segs=[];
+  for(let i=0;i<40;i++){const a=i/40*360,done=i<w,isW=i===w;segs.push(`<g transform="rotate(${a} 150 150)"><ellipse cx="150" cy="${150-112+23-18}" rx="${isW?8:6}" ry="${isW?31:23}" fill="${i<13?'var(--lut)':i<27?'var(--fert)':'var(--mens)'}" opacity="${done||isW?1:.3}" ${isW?'stroke="var(--ink)" stroke-width="2.5"':''}/></g>`)}
+  const TT={1:'Erstes Trimester: Die Organe werden angelegt. Folsäure, viel Ruhe und kleine, häufige Mahlzeiten gegen Übelkeit.',2:'Zweites Trimester: Für viele die angenehmste Zeit. Bald spürst du die ersten Bewegungen.',3:'Drittes Trimester: Das Baby wächst und legt Fettreserven an. Kliniktasche packen und auf Senkwehen achten.'};
+  el.innerHTML=`<div><div class="bloom"><svg viewBox="0 0 300 300" role="img" aria-label="Schwangerschaftswoche ${w} von 40"><circle cx="150" cy="150" r="78" fill="var(--card)"/>${segs.join('')}</svg><div class="ctr"><div><div class="muted small">Schwangerschaftswoche</div><div class="big">${w}+${dd}</div><div class="ph" style="color:var(--ov)">${tri}. Trimester</div><div class="nx">${left>0?`noch ${left} Tage`:'Geburtstermin erreicht'}</div></div></div></div></div>
+  <div class="preg"><div class="kv"><div><b>${fD(et,{day:'numeric',month:'short',year:'numeric'})}</b><span>Errechneter Termin</span></div><div><b>${Math.min(100,Math.round(d/280*100))} %</b><span>geschafft</span></div></div>
+  ${FRUIT[w]?`<div class="card"><h3>Dein Baby ist etwa so groß wie ${FRUIT[w]}</h3></div>`:''}
+  <div class="card phase"><span class="tag" style="background:var(--ov)">${tri}. Trimester</span><p>${TT[tri]}</p><p class="hint">Der Termin wird nach der Naegele-Regel ab dem ersten Tag der letzten Periode (${fD(lmp)}) berechnet. Die Angaben deiner Frauenärztin haben Vorrang.</p></div>
+  <div class="quick"><button data-q="mood"><i style="background:var(--lut)"></i>Wie geht's dir?</button><button data-q="sym"><i style="background:var(--fert)"></i>Symptome</button><button onclick="location.hash='mehr'"><i style="background:var(--ov)"></i>Modus ändern</button></div></div>`;
+}
+
+/* ---------- Kalender ---------- */
+function rCal(){
+  const {days}=st(),m=model(),[y,mo]=calM.split('-').map(Number),first=new Date(y,mo-1,1),off=(first.getDay()+6)%7,t=m.t;
+  let cells=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('');
+  const start=add(ds(first),-off);
+  for(let i=0;i<42;i++){
+    const d=add(start,i),e=days[d],p=phase(d),cl=[];
+    if(+d.slice(5,7)!==mo)cl.push('o');
+    if(m.isF(d))cl.push('flow');else if(p==='mens')cl.push('pmens');else if(p==='ov')cl.push('ov');else if(p==='fert')cl.push('fert');
+    if(e?.flow==='Schmierblutung')cl.push('spot');
+    if(e&&Object.keys(e).some(k=>k!=='flow'))cl.push('log');
+    if(d===t)cl.push('td');if(d===sel)cl.push('sel');
+    cells+=`<button class="${cl.join(' ')}" data-d="${d}" aria-label="${fD(d,{weekday:'long',day:'numeric',month:'long'})}${p?', '+PH[p].n:''}">${pd(d).getDate()}</button>`;
+    if(i===34&&add(start,35).slice(5,7)!==p2(mo))break;
+  }
+  const e=days[sel]||{},ph=phase(sel),c=cyc(sel);
+  const rows=[['Phase',ph?`${PH[ph].n}${c?`, Zyklustag ${diff(c.s,sel)+1}`:''}${c?.pred||sel>t?' (Prognose)':''}`:'Keine Daten'],['Blutung',e.flow],['Stimmung',(e.mood||[]).join(', ')],['Symptome',(e.sym||[]).join(', ')],['Schmerz',e.pain!=null?e.pain+'/10':''],['Energie',e.energy?e.energy+'/5':''],['Temperatur',e.temp?String(e.temp).replace('.',',')+' °C'+(e.dist?' (gestört)':''):''],['Zervixschleim',e.mucus],['Sex',e.sex],['Notiz',e.note]].filter(r=>r[1]);
+  $('#v-kalender').innerHTML=`<div class="calwrap"><div class="card">
+   <div class="calhead"><button class="ib" data-m="-1" aria-label="Vorheriger Monat">‹</button><h2>${first.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</h2><button class="ib" data-m="1" aria-label="Nächster Monat">›</button></div>
+   <div class="cal">${cells}</div>
+   <div class="key"><span><i style="background:var(--mens)"></i>Periode</span><span><i style="border:2px dashed var(--mens)"></i>Prognose</span><span><i style="background:color-mix(in srgb,var(--fert) 50%,transparent)"></i>Fruchtbar</span><span><i style="background:var(--ov)"></i>Eisprung</span></div>
+  </div>
+  <div class="card daysum"><h3>${fD(sel,{weekday:'long',day:'numeric',month:'long'})}</h3>
+   <dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+   <div class="row"><button class="btn" data-edit="${sel}">${Object.keys(e).length?'Eintrag bearbeiten':'Tag eintragen'}</button>${sel!==t?`<button class="btn ghost" data-jump>Zu heute</button>`:''}</div>
+  </div></div>`;
+}
+
+/* ---------- Eintrag ---------- */
+function chips(k,opts,val,multi,col){
+  return `<div class="chips" data-k="${k}" ${multi?'data-multi':''}>${opts.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${multi?(val||[]).includes(o):val===o}" ${col?`style="--c:${col}"`:''}>${esc(o)}</button>`).join('')}</div>`;
+}
+function rEntry(){
+  const {days,settings}=st(),e=days[sel]||{},t=today();
+  const syms=settings.mode==='schwanger'?SYM.schwanger:settings.mode==='peri'?[...SYM.base,...SYM.peri]:SYM.base;
+  const ph=phase(sel);
+  $('#v-eintrag').innerHTML=`
+  <div class="dnav"><button class="ib" data-day="-1" aria-label="Vorheriger Tag">‹</button><h2>${sel===t?'Heute':fD(sel,{weekday:'long',day:'numeric',month:'long'})}</h2><button class="ib" data-day="1" aria-label="Nächster Tag" ${sel>=t?'disabled style="opacity:.3"':''}>›</button></div>
+  ${ph?`<p class="muted" style="text-align:center;margin:-8px 0 16px">${PH[ph].n}</p>`:''}
+  <div class="form" id="form">
+   ${settings.mode!=='schwanger'?`<div class="card grp" id="g-flow"><h3>Blutung</h3>${chips('flow',['Schmierblutung',...FLOW],e.flow,false,'var(--mens)')}</div>`:''}
+   <div class="card grp" id="g-mood"><h3>Stimmung</h3>${chips('mood',MOODS,e.mood,true,'var(--lut)')}</div>
+   <div class="card grp wide" id="g-sym"><h3>Symptome</h3>${chips('sym',syms,e.sym,true,'var(--ov)')}</div>
+   <div class="card grp"><h3>Schmerzstärke</h3><div class="rng"><input type="range" id="f-pain" min="0" max="10" value="${e.pain??0}" aria-label="Schmerzstärke 0 bis 10"><output id="o-pain">${e.pain??0}</output></div>
+     <h3 style="margin-top:14px">Energie</h3>${chips('energy',['1','2','3','4','5'],e.energy!=null?String(e.energy):null,false,'var(--foll)')}<p class="hint">1 = erschöpft, 5 = voller Energie</p></div>
+   <div class="card grp" id="g-temp"><h3>Basaltemperatur</h3><div class="fld"><input type="number" id="f-temp" inputmode="decimal" step="0.01" min="35" max="39" placeholder="36,50" value="${e.temp??''}" aria-label="Temperatur in Grad Celsius"> °C</div>
+     <label class="chk"><input type="checkbox" id="f-dist" ${e.dist?'checked':''}>Störfaktor (krank, Alkohol, kurz geschlafen)</label>
+     <p class="hint">Direkt nach dem Aufwachen messen, vor dem Aufstehen, immer zur gleichen Zeit.</p></div>
+   ${settings.mode!=='schwanger'?`<div class="card grp"><h3>Zervixschleim</h3>${chips('mucus',MUC,e.mucus,false,'var(--fert)')}<p class="hint">Spinnbar und klar wie Eiweiß zeigt die fruchtbarste Zeit an.</p></div>`:''}
+   <div class="card grp"><h3>Sex</h3>${chips('sex',['keiner','geschützt','ungeschützt'],e.sex,false,'var(--acc)')}
+     <h3 style="margin-top:14px">Schlaf</h3><div class="fld"><input type="number" id="f-sleep" min="0" max="16" step="0.5" value="${e.sleep??''}" placeholder="7,5" aria-label="Schlaf in Stunden"> Stunden</div></div>
+   <div class="card grp wide"><h3>Notiz</h3><textarea id="f-note" placeholder="Medikamente, Auffälligkeiten, Gedanken …">${esc(e.note||'')}</textarea></div>
+  </div>
+  <p class="hint" style="text-align:center">Änderungen werden automatisch gespeichert.</p>`;
+}
+function upd(k,v){
+  const e={...(st().days[sel]||{})};e[k]=v;saveDay(sel,e);M=null;
+}
+
+/* ---------- Insights ---------- */
+let tSel=null;
+function rIns(){
+  const m=model(),{days,settings}=st(),t=m.t;
+  if(!m.starts.length){$('#v-insights').innerHTML=`<div class="card"><h2>Noch keine Insights</h2><p class="muted">Sobald du deine ersten Periodentage einträgst, erscheinen hier Zykluslängen, Temperaturkurven und deine persönlichen Muster.</p></div>`;return}
+  const lens=m.valid,range=lens.length?`${Math.min(...lens.map(x=>x.len))}–${Math.max(...lens.map(x=>x.len))}`:'–';
+  const sp=lens.length>1?Math.max(...lens.map(x=>x.len))-Math.min(...lens.map(x=>x.len)):null;
+  const reg=sp==null?'Noch zu wenige Zyklen für eine Aussage.':sp<=7?'Deine Zyklen sind regelmäßig (Schwankung bis 7 Tage).':sp<=9?'Deine Zyklen schwanken leicht.':'Deine Zyklen schwanken deutlich. Bei länger anhaltender Unregelmäßigkeit kann ein Gespräch mit deiner Frauenärztin sinnvoll sein.';
+  const mx=Math.max(35,...m.lens.map(x=>x.len));
+  const bars=m.lens.slice(-8).map(x=>`<div class="bar"><span>${fD(x.s)}</span><div class="tr" title="${x.len} Tage"><i style="width:${(x.p||0)/mx*100}%;background:var(--mens)"></i><i style="width:${(x.len-(x.p||0))/mx*100}%;background:var(--lut)"></i></div><b>${x.len} T</b></div>`).join('');
+  // Muster
+  const ent=Object.entries(days).map(([d,e])=>[d,e,phase(d)]).filter(x=>x[2]);
+  const pats=[];const agg={};
+  ent.forEach(([d,e,p])=>{const P=p==='ov'?'fert':p;[...(e.sym||[]),...(e.mood||[])].forEach(s=>{agg[s]=agg[s]||{n:0};agg[s].n++;agg[s][P]=(agg[s][P]||0)+1})});
+  Object.entries(agg).filter(([k,v])=>v.n>=2).sort((a,b)=>b[1].n-a[1].n).slice(0,7).forEach(([k,v])=>{const top=['mens','foll','fert','lut'].sort((a,b)=>(v[b]||0)-(v[a]||0))[0];pats.push(`<li><i style="background:${PH[top].c}"></i><span><b>${esc(k)}</b> tritt meist in der Phase <b>${PH[top].n}</b> auf (${v[top]} von ${v.n}).</span></li>`)});
+  const byP=k=>['mens','foll','fert','lut'].map(p=>{const v=ent.filter(x=>(x[2]===p||(p==='fert'&&x[2]==='ov'))&&x[1][k]!=null).map(x=>+x[1][k]);return[p,v.length?mean(v):null]});
+  const en=byP('energy'),pa=byP('pain');
+  const pbar=(arr,max,u)=>arr.map(([p,v])=>`<div class="bar"><span>${PH[p].n.replace('Fruchtbare Tage','Fruchtbar')}</span><div class="tr"><i style="width:${v==null?0:v/max*100}%;background:${PH[p].c}"></i></div><b>${v==null?'–':v.toFixed(1).replace('.',',')}</b></div>`).join('');
+  // Zyklen für Temperaturkurve
+  const opts=m.starts.slice(-6).reverse();if(!tSel||!opts.includes(tSel)){const tc=s=>Object.keys(days).filter(d=>d>=s&&days[d].temp&&diff(s,d)<45).length;tSel=opts.find(s=>tc(s)>=8)||opts[0]}
+  $('#v-insights').innerHTML=`<div class="ins">
+   <div class="wide"><h2>Dein Zyklus im Überblick</h2><p class="muted" style="margin:6px 0 14px">${reg}</p>
+   <div class="kv"><div><b>${m.avgC} Tage</b><span>Ø Zykluslänge</span></div><div><b>${m.avgP} Tage</b><span>Ø Periodendauer</span></div><div><b>${range}</b><span>Spanne (letzte ${lens.length||0} Zyklen)</span></div><div><b>${m.starts.length}</b><span>erfasste Perioden</span></div></div></div>
+   <div class="card wide"><div class="row" style="justify-content:space-between"><h3>Basaltemperatur</h3><select id="tsel" aria-label="Zyklus wählen">${opts.map(s=>`<option value="${s}" ${s===tSel?'selected':''}>Zyklus ab ${fD(s,{day:'numeric',month:'short',year:'numeric'})}</option>`).join('')}</select></div>
+     <svg id="tchart" role="img" aria-label="Temperaturkurve"></svg><p class="hint" id="tinfo"></p></div>
+   <div class="card"><h3>Zykluslängen</h3>${bars?`<div class="bars">${bars}</div><p class="hint">Rosé = Periode, Mauve = restlicher Zyklus.</p>`:'<p class="muted">Nach deinem zweiten erfassten Zyklus siehst du hier den Verlauf.</p>'}</div>
+   <div class="card"><h3>Deine Muster</h3>${pats.length?`<ul class="pat">${pats.join('')}</ul>`:'<p class="muted">Trage ein paar Tage Stimmung und Symptome ein, dann erkennt Lunaria, wann sie bei dir typischerweise auftreten.</p>'}</div>
+   <div class="card"><h3>Energie je Phase</h3><div class="bars">${pbar(en,5)}</div><p class="hint">Durchschnitt auf einer Skala von 1 bis 5.</p></div>
+   <div class="card"><h3>Schmerz je Phase</h3><div class="bars">${pbar(pa,10)}</div><p class="hint">Durchschnitt auf einer Skala von 0 bis 10.${settings.mode==='peri'?' In der Perimenopause lohnt sich ein Blick auf Hitzewallungen in deinen Mustern.':''}</p></div>
+  </div>`;
+  drawT();
+}
+function drawT(){
+  const svg=$('#tchart');if(!svg)return;
+  const {days}=st(),m=model(),c=cyc(tSel);if(!c)return;
+  const len=tSel===m.cur?Math.max(diff(c.s,m.t)+1,c.len):c.len;
+  const W=svg.clientWidth||600,H=240,pl=40,pr=12,pt=14,pb=34;
+  const pts=[];for(let i=0;i<len;i++){const d=add(c.s,i),e=days[d];if(e?.temp)pts.push({i,v:+e.temp,dist:!!e.dist,d})}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--soft)" font-size="14">Noch keine Temperaturwerte in diesem Zyklus</text>`;$('#tinfo').textContent='Miss jeden Morgen deine Temperatur und trag sie ein. Nach einigen Tagen erkennt Lunaria den Temperaturanstieg nach dem Eisprung.';return}
+  const vs=pts.map(p=>p.v),lo=Math.min(36.2,Math.floor((Math.min(...vs)-.1)*10)/10),hi=Math.max(37.1,Math.ceil((Math.max(...vs)+.1)*10)/10);
+  const x=i=>pl+(i+.5)*(W-pl-pr)/len,y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  let g='';
+  const fx=diff(c.s,c.fs),fw=7;g+=`<rect x="${x(fx)-(W-pl-pr)/len/2}" y="${pt}" width="${fw*(W-pl-pr)/len}" height="${H-pt-pb}" fill="var(--fert)" opacity=".18" rx="6"/>`;
+  for(let v=Math.ceil(lo*10)/10;v<=hi+1e-9;v+=.1){const Y=y(v);const lab=Math.round(v*10)%2===0;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y}" y2="${Y}" stroke="var(--line)"/>${lab?`<text x="${pl-6}" y="${Y+4}" text-anchor="end" font-size="11" fill="var(--soft)">${v.toFixed(1).replace('.',',')}</text>`:''}`}
+  for(let i=0;i<len;i++){const d=add(c.s,i);if(m.isF(d))g+=`<rect x="${x(i)-4}" y="${H-pb+6}" width="8" height="8" rx="4" fill="var(--mens)"/>`;if(i===0||(i+1)%5===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--soft)">${i+1}</text>`}
+  if(c.sh){const Y=y(c.sh.cover);g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y}" y2="${Y}" stroke="var(--ov)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W-pr}" y="${Y-6}" text-anchor="end" font-size="11" fill="var(--ov)">Hilfslinie ${c.sh.cover.toFixed(2).replace('.',',')}</text>`}
+  const ok=pts.filter(p=>!p.dist);
+  g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" points="${ok.map(p=>x(p.i)+','+y(p.v)).join(' ')}"/>`;
+  g+=pts.map(p=>{const hiP=c.sh&&p.d>=c.sh.d&&!p.dist;return`<circle cx="${x(p.i)}" cy="${y(p.v)}" r="${hiP?5:4}" fill="${p.dist?'var(--card)':hiP?'var(--ov)':'var(--acc)'}" stroke="${p.dist?'var(--soft)':'var(--card)'}" stroke-width="1.5"><title>Tag ${p.i+1}: ${p.v.toFixed(2).replace('.',',')} °C</title></circle>`}).join('');
+  svg.innerHTML=g;
+  $('#tinfo').textContent=c.sh?`Temperaturanstieg erkannt ab Zyklustag ${diff(c.s,c.sh.d)+1} (3-über-6-Regel). Der Eisprung lag damit wahrscheinlich um den ${fD(c.ov,{day:'numeric',month:'long'})}. Hohle Punkte sind gestörte Werte und werden nicht gewertet.`:'Noch kein eindeutiger Temperaturanstieg. Lunaria sucht drei Werte über den sechs vorherigen. Der lila Bereich zeigt das geschätzte fruchtbare Fenster.';
+}
+const ro=new ResizeObserver(()=>{if(view==='insights')drawT()});ro.observe(document.body);
+
+/* ---------- Mehr ---------- */
+function partner(){
+  const m=model(),t=today(),{settings}=st();
+  if(settings.mode==='schwanger'){const lmp=settings.lmp||m.cur||t,d=diff(lmp,t);return{ph:'ov',title:`SSW ${Math.floor(d/7)}+${d%7}`,lines:[`Errechneter Termin: ${fD(add(lmp,280),{day:'numeric',month:'long',year:'numeric'})}`,'Fürsorge, Füße hochlegen, Snacks bereithalten.']}}
+  const ph=phase(t);if(!ph)return null;
+  const up=upcoming(2),fert=up.find(x=>x.fs>=t||x.fe>=t);
+  return{ph,title:PH[ph].n,lines:[TIPS[ph].s,m.base?`Nächste Periode voraussichtlich ab ${fD(m.base,{weekday:'short',day:'numeric',month:'short'})}`:'',fert&&settings.mode==='zyklus'?`Fruchtbares Fenster: ${fD(fert.fs)} bis ${fD(fert.fe)}`:''].filter(Boolean)};
+}
+function rMore(){
+  const {settings}=st(),pp=partner(),pc={mens:['#d4466a','#b0335a'],foll:['#e9967a','#d4466a'],fert:['#9d88d6','#7f63cf'],ov:['#7f63cf','#5d45a8'],lut:['#cf7aa0','#a65485']}[pp?.ph||'lut'];
+  const mb=(v,l)=>`<button data-mode="${v}" aria-pressed="${settings.mode===v}">${l}</button>`;
+  $('#v-mehr').innerHTML=`<div class="more">
+  <div class="card"><h3>Lebensphase</h3><p class="muted small">Passt Startseite, Symptome und Prognosen an deine Situation an.</p>
+   <div class="seg">${mb('zyklus','Zyklus')}${mb('schwanger','Schwangerschaft')}${mb('peri','Perimenopause')}</div>
+   ${settings.mode==='schwanger'?`<label class="chk" style="margin-top:12px">Erster Tag der letzten Periode <span class="fld"><input type="date" id="s-lmp" value="${settings.lmp||model().cur||''}"></span></label>`:''}
+   <h3 style="margin-top:20px">Standardwerte</h3><p class="muted small">Gelten, bis genug eigene Zyklen erfasst sind.</p>
+   <div class="fld"><label>Zyklus <input type="number" id="s-cl" min="18" max="60" value="${settings.cycleLen}"></label><label>Periode <input type="number" id="s-pl" min="1" max="12" value="${settings.periodLen}"></label></div>
+  </div>
+  <div>${pp?`<div class="pcard" style="--c1:${pc[0]};--c2:${pc[1]}"><div class="small" style="opacity:.85">Partner-Ansicht</div><h3>${pp.title}</h3>${pp.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`:''}
+   <div class="row" style="margin-top:12px"><button class="btn soft" id="p-copy">Text kopieren</button><button class="btn soft" id="p-ics">Kalender für Partner</button></div>
+   <p class="hint">Teile nur, was du teilen möchtest: Der Text enthält Phase und Termine, keine Symptome oder Notizen.</p></div>
+  <div class="card"><h3>Erinnerungen</h3><p class="muted small">Lunaria erstellt eine Kalenderdatei. Öffne sie auf iPhone oder Mac, dann erinnert dich dein Kalender, auch wenn die App geschlossen ist.</p>
+   <label class="chk"><input type="checkbox" id="r-period" ${settings.remPeriod?'checked':''}>Periode: einen Tag vorher</label>
+   <label class="chk"><input type="checkbox" id="r-fert" ${settings.remFert?'checked':''}>Fruchtbares Fenster und Eisprung</label>
+   <label class="chk"><input type="checkbox" id="r-temp" ${settings.remTemp?'checked':''}>Täglich ans Temperaturmessen erinnern</label><div class="fld" style="margin:0 0 8px 32px"><label for="r-time" class="small muted">Uhrzeit</label><input type="time" id="r-time" value="${settings.remTime}"></div>
+   <button class="btn" id="r-ics" style="margin-top:8px">Erinnerungen in den Kalender</button>
+   <p class="hint">Enthält die nächsten 6 prognostizierten Zyklen. Nach ein paar neuen Zyklen einfach neu erzeugen.</p></div>
+  <div class="card"><h3>Deine Daten</h3><p class="muted small">Gespeichert nur in diesem Browser auf diesem Gerät. Lade regelmäßig ein Backup herunter, denn beim Löschen der Browserdaten gehen die Einträge verloren.</p>
+   <div class="row"><button class="btn soft" id="d-exp">Backup herunterladen</button><button class="btn soft" id="d-imp">Backup laden</button><button class="btn ghost" id="d-del">Alle Daten löschen</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn ghost" id="d-demo">${demo?'Beispieldaten beenden':'Beispieldaten ansehen'}</button></div>
+   <p class="hint">Lunaria ist kein Verhütungsmittel. Prognosen beruhen auf deinen bisherigen Zyklen und können abweichen. Bei Beschwerden wende dich an deine Frauenärztin oder deinen Frauenarzt.</p></div>
+  </div>`;
+}
+
+/* ---------- Dateien ---------- */
+const stamp=()=>new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+const icsD=s=>s.replace(/-/g,'');
+const icsE=s=>s.replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+function ics(evs){
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lunaria//Zyklus//DE','CALSCALE:GREGORIAN','X-WR-CALNAME:Lunaria'];
+  evs.forEach((e,i)=>{L.push('BEGIN:VEVENT','UID:lunaria-'+Date.now()+'-'+i+'@lunaria','DTSTAMP:'+stamp());
+    if(e.time){L.push('DTSTART:'+icsD(e.s)+'T'+e.time.replace(':','')+'00','DURATION:PT5M')}else{L.push('DTSTART;VALUE=DATE:'+icsD(e.s),'DTEND;VALUE=DATE:'+icsD(add(e.e||e.s,1)))}
+    if(e.rr)L.push('RRULE:'+e.rr);L.push('SUMMARY:'+icsE(e.t));L.push('TRANSP:TRANSPARENT');
+    if(e.al)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsE(e.t),'TRIGGER:'+e.al,'END:VALARM');L.push('END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n');
+}
+async function save(name,data){
+  try{const d=await window.claude?.use?.('downloads');if(!d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:name.endsWith('.ics')?'text/calendar':'application/json'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Gespeichert');return}await d.save({filename:name,data});toast('Gespeichert')}
+  catch(e){toast(e?.code==='declined'?'Abgebrochen':'Download nicht möglich')}
+}
+function remEvents(forPartner){
+  const {settings}=st(),ev=[],up=upcoming(6);
+  up.forEach(u=>{
+    if(u.s&&(forPartner||settings.remPeriod))ev.push({s:u.s,e:u.pe,t:forPartner?'Periode (Prognose)':'Periode erwartet',al:forPartner?null:'-PT15H'});
+    if(settings.mode==='zyklus'&&(forPartner||settings.remFert)){ev.push({s:u.fs,e:u.fe,t:'Fruchtbares Fenster',al:forPartner?null:'-PT15H'});if(!forPartner)ev.push({s:u.ov,t:'Eisprung (Prognose)'})}
+  });
+  if(!forPartner&&settings.remTemp)ev.push({s:add(today(),1),time:settings.remTime,rr:'FREQ=DAILY',t:'Temperatur messen',al:'PT0M'});
+  return ev;
+}
+
+/* ---------- Demo ---------- */
+function makeDemo(){
+  const days={},t=today();let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  let s=add(t,-115);const L=[29,27,30,28];
+  L.forEach((len,ci)=>{
+    for(let i=0;i<len;i++){const d=add(s,i);if(d>t)break;const e={};
+      if(i<5)e.flow=['mittel','stark','mittel','leicht','leicht'][i];
+      if(i<2)e.sym=['Krämpfe',...(rnd()>.5?['Rückenschmerzen']:[])],e.pain=6-i*2;
+      if(i>=len-4)e.sym=['Brustspannen',...(rnd()>.4?['Heißhunger']:[])],e.mood=[rnd()>.5?'gereizt':'sensibel'];
+      if(i>=8&&i<=13)e.mood=['energiegeladen'],e.mucus=i>=11?'spinnbar':'cremig';
+      if(i===0)e.sym=[...(e.sym||[]),'Kopfschmerzen'];
+      const ovd=len-14,base=i<=ovd?36.35:36.75;e.temp=Math.round((base+(rnd()-.5)*.16)*100)/100;
+      e.energy=i<4?2:i<14?4+(rnd()>.6?1:0):i>len-5?2:3;
+      days[d]=e}
+    s=add(s,len);
+  });
+  if(s<=t)for(let i=0;add(s,i)<=t;i++){const d=add(s,i),e={energy:i<3?2:4};if(i<5)e.flow=['stark','mittel','mittel','leicht','leicht'][i];if(i<2)e.sym=['Krämpfe'],e.pain=5;e.temp=Math.round((36.35+(rnd()-.5)*.16)*100)/100;days[d]=e}
+  return{settings:{...DEF,onboarded:true},days};
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button,[data-d]');if(!b)return;
+  const t=today();
+  if(b.dataset.q){sel=t;const q=b.dataset.q;
+    if(q==='flow'&&!st().days[t]?.flow&&st().settings.mode!=='schwanger'){upd('flow','mittel');toast('Periode für heute eingetragen')}
+    location.hash='eintrag';if(view==='eintrag')render();setTimeout(()=>{const g=$('#g-'+(q==='flow'?'flow':q==='temp'?'temp':q==='sym'?'sym':'mood'));g?.scrollIntoView({behavior:'smooth',block:'center'});if(q==='temp')$('#f-temp')?.focus()},80);return}
+  if(b.id==='go-onb'){$('#onb').classList.add('on');return}
+  if(b.dataset.d){sel=b.dataset.d;rCal();return}
+  if(b.dataset.m){const[y,mo]=calM.split('-').map(Number),d=new Date(y,mo-1+ +b.dataset.m,1);calM=ds(d).slice(0,7);rCal();return}
+  if(b.dataset.edit){sel=b.dataset.edit;location.hash='eintrag';return}
+  if(b.hasAttribute('data-jump')){sel=t;calM=t.slice(0,7);rCal();return}
+  if(b.dataset.day){const n=add(sel,+b.dataset.day);if(n<=t){sel=n;rEntry()}return}
+  if(b.classList.contains('chip')){
+    const g=b.closest('.chips'),k=g.dataset.k,v=b.dataset.v,e=st().days[sel]||{};
+    if(g.hasAttribute('data-multi')){const a=new Set(e[k]||[]);a.has(v)?a.delete(v):a.add(v);upd(k,[...a])}
+    else{let nv=e[k]!=null&&String(e[k])===v?null:v;if(k==='energy'&&nv)nv=+nv;upd(k,nv)}
+    const ne=st().days[sel]||{};g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',g.hasAttribute('data-multi')?(ne[k]||[]).includes(c.dataset.v):ne[k]!=null&&String(ne[k])===c.dataset.v));
+    return}
+  if(b.dataset.mode){st().settings.mode=b.dataset.mode;if(b.dataset.mode==='schwanger'&&!st().settings.lmp)st().settings.lmp=model().cur;saveSettings();render();toast('Lebensphase geändert');return}
+  const id=b.id;
+  if(id==='o-go'){const s=$('#o-start').value;if(!s){toast('Bitte wähle ein Datum');return}
+    Object.assign(S.settings,{seedStart:s,cycleLen:+$('#o-cl').value||28,periodLen:+$('#o-pl').value||5,onboarded:true});demo=null;saveSettings();$('#onb').classList.remove('on');render();return}
+  if(id==='o-demo'||(id==='d-demo'&&!demo)){demo=makeDemo();$('#onb').classList.remove('on');location.hash='heute';render();return}
+  if(id==='demo-end'||id==='d-demo'){demo=null;render();if(!S.settings.onboarded&&!Object.keys(S.days).length)$('#onb').classList.add('on');return}
+  if(id==='p-copy'){const p=partner();if(!p)return;try{await navigator.clipboard.writeText(`Lunaria – ${p.title}\n${p.lines.join('\n')}`);toast('Text kopiert')}catch(e){toast('Kopieren nicht möglich')}return}
+  if(id==='p-ics'){save('Lunaria Partner.ics',ics(remEvents(true)));return}
+  if(id==='r-ics'){const e=remEvents(false);if(!e.length){toast('Noch keine Prognose vorhanden');return}save('Lunaria Erinnerungen.ics',ics(e));return}
+  if(id==='d-exp'){save('Lunaria Backup '+t+'.json',JSON.stringify({app:'lunaria',v:1,...S},null,1));return}
+  if(id==='d-imp'){$('#imp').click();return}
+  if(id==='d-del'){ask('Alle Daten löschen?','Alle Einträge und Einstellungen werden endgültig entfernt. Lade vorher ein Backup herunter, wenn du sie behalten möchtest.','Endgültig löschen',()=>{
+    Object.keys(S.days).forEach(d=>push('d'+d,null));push('settings',null);S.days={};S.settings={...DEF};saveLocal();render();toast('Alle Daten gelöscht');$('#onb').classList.add('on')});return}
+  if(id==='conf-ok'){$('#conf').classList.remove('on');confCb?.();return}
+  if(id==='conf-no'){$('#conf').classList.remove('on');return}
+});
+let confCb=null;
+function ask(t,p,ok,cb){$('#conf-t').textContent=t;$('#conf-p').textContent=p;$('#conf-ok').textContent=ok;confCb=cb;$('#conf').classList.add('on')}
+document.addEventListener('input',e=>{
+  const i=e.target;
+  if(i.id==='f-pain'){$('#o-pain').textContent=i.value;upd('pain',+i.value||null)}
+  if(i.id==='f-note')upd('note',i.value.trim()?i.value:null);
+});
+document.addEventListener('change',e=>{
+  const i=e.target,s=st().settings;
+  if(i.id==='f-temp'){const v=parseFloat(String(i.value).replace(',','.'));upd('temp',v>=34&&v<=42?Math.round(v*100)/100:null);if(v)toast('Temperatur gespeichert')}
+  if(i.id==='f-dist')upd('dist',i.checked);
+  if(i.id==='f-sleep')upd('sleep',+i.value||null);
+  if(i.id==='s-cl'){s.cycleLen=Math.min(60,Math.max(18,+i.value||28));saveSettings();M=null}
+  if(i.id==='s-pl'){s.periodLen=Math.min(12,Math.max(1,+i.value||5));saveSettings();M=null}
+  if(i.id==='s-lmp'){s.lmp=i.value||null;saveSettings()}
+  if(i.id==='r-period'){s.remPeriod=i.checked;saveSettings()}
+  if(i.id==='r-fert'){s.remFert=i.checked;saveSettings()}
+  if(i.id==='r-temp'){s.remTemp=i.checked;saveSettings()}
+  if(i.id==='r-time'){s.remTime=i.value||'07:00';saveSettings()}
+  if(i.id==='tsel'){tSel=i.value;drawT()}
+  if(i.id==='imp'&&i.files[0]){const f=i.files[0];f.text().then(txt=>{const j=JSON.parse(txt);if(!j.days)throw 0;
+    Object.assign(S.settings,j.settings||{});S.settings.onboarded=true;Object.entries(j.days).forEach(([d,v])=>{if(/^\d{4}-\d\d-\d\d$/.test(d)){S.days[d]=clean(v);push('d'+d,{...S.days[d],date:d})}});
+    demo=null;saveLocal();saveSettings();render();toast('Backup geladen')}).catch(()=>toast('Diese Datei ist kein Lunaria-Backup'));i.value=''}
+});
+
+/* ---------- Start ---------- */
+$('#o-start').value=add(today(),-10);$('#o-start').max=today();
+go();
+if(!S.settings.onboarded&&!Object.keys(S.days).length)$('#onb').classList.add('on');
+setSync(window.claude?.use?'Verbinde …':'Nur auf diesem Gerät');
+(async()=>{
+  try{
+    if(!window.claude?.use)return;
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user){setSync('Nur auf diesem Gerät');return}
+    const id=await user.id();col=db.collection('data/users/'+id);
+    let migrated=false;
+    col.onSnapshot(snap=>{
+      const cache=snap.metadata?.fromCache;
+      if(!snap.docs.length){
+        if(cache)return;
+        if(!migrated&&(Object.keys(S.days).length||S.settings.onboarded)){migrated=true;Object.entries(S.days).forEach(([d,v])=>push('d'+d,{...v,date:d}));push('settings',{...S.settings})}
+        setSync('Privat gespeichert');return}
+      const days={};let set=null;
+      snap.docs.forEach(d=>{const v={...d.data()};if(d.id==='settings')set=v;else if(v.date){const k=v.date;delete v.date;days[k]=v}});
+      for(const k of Object.keys(pend)){if(k==='settings'){set=S.settings}else{const d=k.slice(1);S.days[d]?days[d]=S.days[d]:delete days[d]}}
+      S.days=days;if(set)S.settings={...DEF,...set};saveLocal();
+      if(!cache)setSync('Privat gespeichert');
+      if(S.settings.onboarded||Object.keys(days).length)$('#onb').classList.remove('on');
+      if(!demo)soft();
+    },()=>setSync('Nur auf diesem Gerät'));
+    setTimeout(()=>{if($('#sync').textContent==='Verbinde …')setSync('Nur auf diesem Gerät')},10000);
+  }catch(e){setSync('Nur auf diesem Gerät')}
+})();
+}
+</script>
+</body>
+</html>
