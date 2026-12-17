@@ -102,6 +102,18 @@ main{max-width:1180px;margin:0 auto;padding:8px 20px calc(env(safe-area-inset-bo
 .kv div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
 .kv b{display:block;font-family:Fraunces,serif;font-variation-settings:"SOFT" 100;font-size:26px;font-weight:600;line-height:1.1}
 .kv span{font-size:13px;color:var(--soft)}
+.today>.full{grid-column:1/-1}
+.ptog{max-width:420px}
+:root.pm{--acc:#7f63cf}
+:root.pm .bloom svg>circle{fill:color-mix(in srgb,var(--fert) 18%,var(--card))}
+.plist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.plist li{padding-left:22px;position:relative}
+.plist li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--c,var(--acc))}
+.plist.no li::before{background:none;border:2px solid var(--soft);width:7px;height:7px}
+.hormo svg{width:100%;height:auto;display:block;margin-top:8px}
+.med dl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:10px 0 0}
+.med dt{font-weight:700;margin-top:8px}.med dd{margin:0}
+.privacy{font-size:13px;color:var(--soft);display:flex;gap:8px;align-items:center}
 </style>
 <section class="view" id="v-heute"><div class="today" id="today"></div></section>
 
@@ -156,7 +168,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .ins{display:grid;gap:18px}
 @media(min-width:900px){.ins{grid-template-columns:repeat(2,minmax(0,1fr))}.ins .wide{grid-column:1/-1}}
 .bars{display:grid;gap:10px;margin-top:12px}
-.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px}
+.bar{display:grid;grid-template-columns:94px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px}
 .bar .tr{height:16px;border-radius:999px;background:var(--bg2);overflow:hidden;display:flex}
 .bar .tr i{display:block;height:100%}
 .bar b{text-align:right}
@@ -183,6 +195,28 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .sheet label{display:block;font-weight:600;margin:16px 0 6px}
 </style>
 <section class="view" id="v-mehr"></section>
+
+<style>
+.wiss{display:grid;gap:12px;max-width:820px}
+.wiss details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 20px}
+.wiss summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;font-family:Fraunces,serif;font-variation-settings:"SOFT" 100;font-weight:600;font-size:20px}
+.wiss summary::-webkit-details-marker{display:none}
+.wiss summary::after{content:"+";margin-left:auto;font-family:Figtree,sans-serif;font-size:24px;color:var(--soft)}
+.wiss details[open] summary::after{content:"–"}
+.wiss summary i{flex:none;width:12px;height:12px;border-radius:50%}
+.wiss .bd{padding:0 0 18px}.wiss p{margin:8px 0}
+.wiss ul{margin:8px 0;padding-left:20px}.wiss li{margin:4px 0}
+.src{font-size:13px;color:var(--soft);margin-top:12px}.src a{color:inherit}
+.norm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.norm div{background:var(--bg);border-radius:16px;padding:12px}
+.norm b{display:block;font-family:Fraunces,serif;font-variation-settings:"SOFT" 100;font-size:22px}
+.norm span{font-size:13px;color:var(--soft)}
+.alarm{background:color-mix(in srgb,var(--mens) 12%,var(--card));border-radius:16px;padding:12px 16px;margin-top:10px}
+.flag{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.flag:first-of-type{border-top:0}
+.flag i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px}
+</style>
+<section class="view" id="v-wissen"></section>
 </main>
 
 <div class="sheet" id="onb" role="dialog" aria-modal="true" aria-labelledby="onb-h"><div class="in">
@@ -234,10 +268,26 @@ const SYM={base:['Krämpfe','Kopfschmerzen','Rückenschmerzen','Brustspannen','B
  schwanger:['Übelkeit','Sodbrennen','Müdigkeit','Rückenschmerzen','Wassereinlagerungen','Kindsbewegungen','Senkwehen','Schlafprobleme','Heißhunger'],
  peri:['Hitzewallungen','Nachtschweiß','Gelenkschmerzen','Vergesslichkeit','Herzklopfen','Trockene Schleimhäute']};
 const MUC=['trocken','feucht','cremig','wässrig','spinnbar'];
+const MED={
+ mens:{h:'Ohne Befruchtung bildet sich der Gelbkörper zurück, Progesteron und Östrogen fallen ab. Die Gebärmutterschleimhaut wird abgestoßen. Botenstoffe namens Prostaglandine lassen die Gebärmutter sich zusammenziehen, das verursacht die typischen Krämpfe. Gleichzeitig steigt FSH an und lässt neue Eibläschen (Follikel) reifen.',k:'Die Temperatur fällt auf das niedrige Niveau zurück. Als normal gelten bis zu 8 Blutungstage.'},
+ foll:{h:'FSH lässt mehrere Follikel wachsen, einer setzt sich durch. Er bildet zunehmend Östrogen, das die Gebärmutterschleimhaut neu aufbaut. Die Länge dieser Phase ist von Frau zu Frau und von Zyklus zu Zyklus verschieden. Sie bestimmt, wie lang dein Zyklus wird.',k:'Der Zervixschleim verändert sich von trocken über feucht zu cremig.'},
+ fert:{h:'Ein hoher Östrogenspiegel löst einen steilen Anstieg des Hormons LH aus. Etwa 24 bis 36 Stunden danach springt der Follikel. Spermien überleben im fruchtbaren Schleim bis zu fünf Tage, deshalb zählen die Tage vor dem Eisprung mit.',k:'Der Schleim wird klar, wässrig und dehnbar wie rohes Eiweiß. Der Muttermund wird weich und steht höher.'},
+ ov:{h:'Der LH-Gipfel löst den Eisprung aus. Die Eizelle bleibt etwa 12 bis 24 Stunden befruchtungsfähig. Aus dem leeren Follikel entsteht der Gelbkörper, der ab jetzt Progesteron bildet.',k:'Ein einseitiges Ziehen im Unterbauch (Mittelschmerz) ist möglich. In den Folgetagen steigt die Aufwachtemperatur um etwa 0,2 bis 0,5 °C.'},
+ lut:{h:'Progesteron aus dem Gelbkörper bereitet die Schleimhaut auf eine mögliche Einnistung vor und hebt die Körpertemperatur. Diese Phase dauert meist recht konstant 12 bis 14 Tage. Schwankungen der Zykluslänge entstehen deshalb vor allem in der ersten Zyklushälfte.',k:'Die Temperatur bleibt erhöht, der Schleim wird dick oder trocken. Bleibt die Temperatur länger als 18 Tage hoch, kann ein Schwangerschaftstest sinnvoll sein.'}
+};
+const PART={
+ mens:{w:'Ihr Körper stößt gerade die Gebärmutterschleimhaut ab. Krämpfe, Rückenschmerzen und Müdigkeit sind häufig, die Hormonspiegel sind auf dem Tiefpunkt.',d:['Wärmflasche oder Tee anbieten','Haushalt, Einkauf oder Termine übernehmen','Fragen statt raten: Was brauchst du gerade?','Schmerzen ernst nehmen'],n:['Beschwerden kleinreden','Jede Stimmung auf „die Tage“ schieben']},
+ foll:{w:'Östrogen steigt, und mit ihm kommen bei vielen Energie, Neugier und gute Laune zurück.',d:['Gemeinsame Unternehmungen planen','Zusammen Sport machen','Neue Ideen und Projekte unterstützen'],n:['Pläne über ihren Kopf hinweg schmieden']},
+ fert:{w:'Das sind die fruchtbarsten Tage im Zyklus. Spermien überleben bis zu fünf Tage, deshalb zählen auch die Tage vor dem Eisprung.',d:['Ohne Kinderwunsch: Verhütung gemeinsam absprechen','Mit Kinderwunsch: Zeit füreinander, ohne Leistungsdruck','Nähe und Komplimente'],n:['Die Verantwortung für Verhütung allein ihr überlassen']},
+ ov:{w:'Heute ist voraussichtlich der Eisprung. Energie und Lust sind bei vielen auf dem Höhepunkt. Ein leichtes Ziehen im Unterbauch ist normal.',d:['Ohne Kinderwunsch: besonders konsequent verhüten','Etwas Schönes zusammen unternehmen'],n:['Die Prognose der App als sichere Verhütung verstehen']},
+ lut:{w:'Progesteron dominiert. Gegen Ende können PMS-Beschwerden auftreten, etwa Brustspannen, Heißhunger, Gereiztheit oder Traurigkeit. Das ist körperlich bedingt und keine Einbildung.',d:['Geduld und ruhige Abende einplanen','Lieblingssnack mitbringen','Gefühle ernst nehmen, ohne sie zu bewerten','Bei Streit eine Pause vorschlagen'],n:['„Hast du deine Tage?“ fragen','Konflikte eskalieren lassen']}
+};
+const PARTP={1:{w:'Erstes Trimester: Übelkeit und große Müdigkeit sind häufig, von außen sieht man meist noch nichts.',d:['Gerüche meiden, die Übelkeit auslösen','Für Ruhe sorgen und Aufgaben übernehmen','Zu Vorsorgeterminen mitkommen'],n:['Rohe Lebensmittel oder Alkohol anbieten']},2:{w:'Zweites Trimester: Für viele die angenehmste Zeit. Bald sind erste Kindsbewegungen spürbar.',d:['Hand auf den Bauch, Bewegungen gemeinsam erleben','Geburtsvorbereitungskurs zusammen besuchen','Babymoon oder Ausflug planen'],n:['Schweres Heben ihr überlassen']},3:{w:'Drittes Trimester: Der Bauch wird schwer, Schlaf und Bewegung fallen schwerer, die Geburt rückt näher.',d:['Kliniktasche mitpacken und Weg zur Klinik kennen','Erreichbar bleiben','Massagen für Rücken und Füße'],n:['Lange Reisen ohne Absprache planen']}};
+const PARTPERI={w:'Die Hormone stellen sich um. Hitzewallungen, Schlafprobleme und Stimmungsschwankungen sind häufig, die Periode wird unregelmäßig.',d:['Schlafzimmer kühl halten, leichte Decke bereitlegen','Verständnis für schlechte Nächte zeigen','Gemeinsam in Bewegung bleiben'],n:['Wechseljahre zum Witz machen','Bis zur letzten Periode auf Verhütung verzichten']};
 const FRUIT={4:'ein Mohnsamen',5:'ein Sesamkorn',6:'eine Linse',7:'eine Heidelbeere',8:'eine Himbeere',9:'eine Kirsche',10:'eine Erdbeere',11:'eine Feige',12:'eine Limette',13:'eine Erbsenschote',14:'eine Zitrone',15:'ein Apfel',16:'eine Avocado',17:'eine Birne',18:'eine Paprika',19:'eine Mango',20:'eine Banane',21:'eine Karotte',22:'eine Papaya',23:'eine Grapefruit',24:'ein Maiskolben',25:'ein Blumenkohl',26:'ein Salatkopf',27:'ein Brokkoli',28:'eine Aubergine',29:'ein Butternusskürbis',30:'ein Weißkohl',31:'eine Kokosnuss',32:'eine Ananas',33:'eine große Ananas',34:'eine Cantaloupe-Melone',35:'eine Honigmelone',36:'ein Römersalat',37:'ein Mangold-Bund',38:'eine Lauchstange',39:'eine Mini-Wassermelone',40:'ein kleiner Kürbis'};
 
 /* ---------- Zustand & Speicher ---------- */
-const DEF={mode:'zyklus',cycleLen:28,periodLen:5,seedStart:null,lmp:null,onboarded:false,remTime:'07:00',remTemp:true,remPeriod:true,remFert:true};
+const DEF={pview:false,mode:'zyklus',cycleLen:28,periodLen:5,seedStart:null,lmp:null,onboarded:false,remTime:'07:00',remTemp:true,remPeriod:true,remFert:true};
 const S={settings:{...DEF},days:{}};
 let demo=null;const st=()=>demo||S;
 const LS='lunaria-v1';
@@ -318,7 +368,7 @@ function upcoming(n){ // nächste n Perioden + Fenster
 }
 
 /* ---------- Routing ---------- */
-const VIEWS=['heute','kalender','eintrag','insights','mehr'];
+const VIEWS=['heute','kalender','eintrag','insights','mehr','wissen'];
 let view='heute',sel=today(),calM=today().slice(0,7);
 function go(){
   const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'heute';
@@ -332,7 +382,8 @@ function render(){
   $('#today-l').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   $('#demobar').classList.toggle('on',!!demo);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
-  ({heute:rToday,kalender:rCal,eintrag:rEntry,insights:rIns,mehr:rMore})[view]();
+  document.documentElement.classList.toggle('pm',view==='heute'&&!!st().settings.pview);
+  ({heute:rToday,kalender:rCal,eintrag:rEntry,insights:rIns,mehr:rMore,wissen:rWissen})[view]();
 }
 function soft(){const a=document.activeElement;if(a&&a.matches('input,textarea,select')&&a.closest('main')){later=true;return}render()}
 addEventListener('focusout',()=>setTimeout(()=>{if(later)render()},50));
@@ -358,8 +409,45 @@ function banners(){
   if(recentTemp&&!days[t]?.temp)b.push(['','Schon <b>Temperatur gemessen</b>? Am besten direkt nach dem Aufwachen.','Eintragen','temp']);
   return b.map(x=>`<div class="banner ${x[0]}"><span>${x[1]}</span>${x[2]?`<button class="btn soft" data-q="${x[3]}">${x[2]}</button>`:''}</div>`).join('');
 }
+const ptog=()=>{const p=!!st().settings.pview;return`<div class="full"><div class="seg ptog" role="group" aria-label="Ansicht"><button data-pv="0" aria-pressed="${!p}">Für mich</button><button data-pv="1" aria-pressed="${p}">Partner-Modus</button></div></div>`};
+function hormo(c,t,W){
+  W=Math.max(280,Math.round(W||600));const n=c.len,ovF=(diff(c.s,c.ov)+.5)/n,g=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s)),H=200,top=22,bot=168;
+  const C=[['Östrogen','var(--foll)',ovF-.16,x=>.12+.85*g(x,ovF-.04,.07)+.42*g(x,ovF+(1-ovF)*.5,.12)],['LH','var(--ov)',ovF,x=>.06+.98*g(x,ovF,.018)],['Progesteron','var(--lut)',ovF+(1-ovF)*.5,x=>.05+.92*g(x,ovF+(1-ovF)*.5,.13)],['FSH','var(--fert)',.05,x=>.14+.25*g(x,.04,.08)+.36*g(x,ovF,.02)]];
+  const Y=v=>bot-(bot-top)*Math.min(v,1.05)/1.05;
+  let s='';
+  for(let i=0;i<n;i++){const p=phase(add(c.s,i))||'lut';s+=`<rect x="${i/n*W}" y="${bot+8}" width="${W/n+.5}" height="8" fill="${PH[p].c}"/>`}
+  C.forEach(([nm,col,lx,f])=>{let d='';for(let k=0;k<=160;k++){const x=k/160;d+=(k?'L':'M')+(x*W).toFixed(1)+','+Y(f(x)).toFixed(1)}
+    const anc=nm==='Östrogen'?'end':nm==='LH'||nm==='FSH'?'start':'middle',px=lx*W+(nm==='LH'?7:nm==='Östrogen'?-4:0);
+    s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/><text x="${Math.min(W-4,Math.max(4,px))}" y="${Y(f(lx))-(nm==='LH'?-14:8)}" text-anchor="${anc}" font-size="13" font-weight="700" fill="${col}" paint-order="stroke" stroke="var(--card)" stroke-width="4">${nm}</text>`});
+  const tx=(diff(c.s,t)+.5)/n*W;
+  s+=`<line x1="${tx}" x2="${tx}" y1="${top-6}" y2="${bot+16}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 4"/><text x="${Math.min(W-40,tx+6)}" y="${H-2}" font-size="13" fill="var(--ink)" font-weight="700">heute</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schematischer Hormonverlauf im Zyklus">${s}</svg>`;
+}
+function rPartnerView(el){
+  const m=model(),{settings}=st(),t=m.t;
+  let P,title,sub,ring='';
+  if(settings.mode==='schwanger'){
+    const lmp=settings.lmp||m.cur||t,d=Math.max(0,diff(lmp,t)),w=Math.floor(d/7),tri=w<13?1:w<27?2:3;P=PARTP[tri];title=`SSW ${w}+${d%7}`;sub=`${tri}. Trimester, Termin am ${fD(add(lmp,280),{day:'numeric',month:'long'})}`;
+  }else{
+    const c=cyc(t);if(!c){el.innerHTML=ptog()+`<div class="card full"><h2>Noch keine Daten</h2><p class="muted">Sobald eine Periode eingetragen ist, erscheint hier die Partner-Ansicht.</p></div>`;return}
+    const ph=phase(t),toN=m.base?diff(t,m.base):null;
+    P=settings.mode==='peri'?PARTPERI:PART[ph];title=PH[ph].n;
+    sub=m.late>0?`Periode ${m.late} ${m.late>1?'Tage':'Tag'} später als erwartet`:toN===0?'Periode heute erwartet':`Nächste Periode in etwa ${toN} ${toN>1?'Tagen':'Tag'}`;
+    ring=`<div class="bloom">${bloom(c,t)}<div class="ctr"><div><div class="muted small">Zyklustag</div><div class="big">${diff(c.s,t)+1}</div><div class="ph" style="color:${PH[ph].c}">${PH[ph].n}</div><div class="nx">${sub}</div></div></div></div>`;
+    const up=upcoming(2).find(x=>x.fe>=t);
+    if(settings.mode==='zyklus'&&up)sub+=`. Fruchtbares Fenster ${up.fs<=t?'jetzt bis':fD(up.fs)+' bis'} ${fD(up.fe)}`;
+  }
+  el.innerHTML=ptog()+`<div>${ring||`<div class="card"><div class="small muted">Gerade</div><h2>${title}</h2><p>${sub}</p></div>`}</div>
+  <div style="display:grid;gap:14px">
+    <div class="card"><div class="small muted">Für den Partner</div><h2 style="margin:4px 0 10px">${title}</h2><p style="margin:0">${P.w}</p>${ring?`<p class="muted small">${sub.replace(/\.?$/,'.')}</p>`:''}</div>
+    <div class="card"><h3>So kannst du unterstützen</h3><ul class="plist">${P.d.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h3 style="margin-top:18px">Lieber nicht</h3><ul class="plist no">${P.n.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <p class="privacy">Symptome, Stimmung, Temperatur und Notizen sind in dieser Ansicht ausgeblendet.</p>
+  </div>`;
+}
 function rToday(){
   const m=model(),{settings,days}=st(),t=m.t,el=$('#today');
+  if(settings.pview)return rPartnerView(el);
   if(settings.mode==='schwanger')return rPreg(el);
   const c=cyc(t);
   if(!c){el.innerHTML=`<div class="card"><h2>Starte mit deiner letzten Periode</h2><p class="muted">Trag ein, wann deine letzte Periode begonnen hat. Daraus berechnet Lunaria Phasen, fruchtbare Tage und die nächste Periode.</p><button class="btn" id="go-onb">Periode eintragen</button></div>`;return}
@@ -372,7 +460,7 @@ function rToday(){
     const hot=Object.keys(days).filter(d=>diff(d,t)<=30&&(days[d].sym||[]).some(s=>s==='Hitzewallungen'||s==='Nachtschweiß')).length;
     peri=`<div class="kv"><div><b>${diff(m.cur,t)}</b><span>Tage seit der letzten Periode</span></div><div><b>${hot}</b><span>Tage mit Hitzewallungen oder Nachtschweiß (30 Tage)</span></div></div><p class="hint">In der Perimenopause schwanken Zykluslängen stark. Prognosen sind deshalb nur grobe Richtwerte.</p>`;
   }
-  el.innerHTML=`
+  el.innerHTML=ptog()+`
   <div>
     <div class="bloom">${bloom(c,t)}<div class="ctr"><div><div class="muted small">Zyklustag</div><div class="big">${day}</div><div class="ph" style="color:${PH[ph].c}">${PH[ph].n}</div><div class="nx">${nx}</div></div></div></div>
     <div class="strip" aria-label="Die nächsten 7 Tage">${strip}</div>
@@ -390,14 +478,17 @@ function rToday(){
       <h3>${tip.t}</h3><p style="margin:0">${tip.p}</p>
       <ul class="tips">${tip.l.map(x=>`<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ul>
     </div>
-  </div>`;
+  </div>
+  <div class="card full med hormo"><h3>Was dein Körper gerade macht</h3><p class="muted small" style="margin:4px 0 0">Schematischer Hormonverlauf, angepasst an deinen Zyklus</p>${hormo(c,t,el.clientWidth-42)}
+    <dl><dt>Hormone</dt><dd>${MED[ph].h}</dd><dt>Körperzeichen</dt><dd>${MED[ph].k}</dd></dl>
+    <div class="row" style="margin-top:14px"><a class="btn soft" href="#wissen" style="text-decoration:none">Mehr Wissen: Normwerte, Warnzeichen, Vorsorge</a></div></div>`;
 }
 function rPreg(el){
   const {settings}=st(),t=today(),lmp=settings.lmp||model().cur||t,d=Math.max(0,diff(lmp,t)),w=Math.floor(d/7),dd=d%7,et=add(lmp,280),left=diff(t,et);
   const tri=w<13?1:w<27?2:3,segs=[];
   for(let i=0;i<40;i++){const a=i/40*360,done=i<w,isW=i===w;segs.push(`<g transform="rotate(${a} 150 150)"><ellipse cx="150" cy="${150-112+23-18}" rx="${isW?8:6}" ry="${isW?31:23}" fill="${i<13?'var(--lut)':i<27?'var(--fert)':'var(--mens)'}" opacity="${done||isW?1:.3}" ${isW?'stroke="var(--ink)" stroke-width="2.5"':''}/></g>`)}
   const TT={1:'Erstes Trimester: Die Organe werden angelegt. Folsäure, viel Ruhe und kleine, häufige Mahlzeiten gegen Übelkeit.',2:'Zweites Trimester: Für viele die angenehmste Zeit. Bald spürst du die ersten Bewegungen.',3:'Drittes Trimester: Das Baby wächst und legt Fettreserven an. Kliniktasche packen und auf Senkwehen achten.'};
-  el.innerHTML=`<div><div class="bloom"><svg viewBox="0 0 300 300" role="img" aria-label="Schwangerschaftswoche ${w} von 40"><circle cx="150" cy="150" r="78" fill="var(--card)"/>${segs.join('')}</svg><div class="ctr"><div><div class="muted small">Schwangerschaftswoche</div><div class="big">${w}+${dd}</div><div class="ph" style="color:var(--ov)">${tri}. Trimester</div><div class="nx">${left>0?`noch ${left} Tage`:'Geburtstermin erreicht'}</div></div></div></div></div>
+  el.innerHTML=ptog()+`<div><div class="bloom"><svg viewBox="0 0 300 300" role="img" aria-label="Schwangerschaftswoche ${w} von 40"><circle cx="150" cy="150" r="78" fill="var(--card)"/>${segs.join('')}</svg><div class="ctr"><div><div class="muted small">Schwangerschaftswoche</div><div class="big">${w}+${dd}</div><div class="ph" style="color:var(--ov)">${tri}. Trimester</div><div class="nx">${left>0?`noch ${left} Tage`:'Geburtstermin erreicht'}</div></div></div></div></div>
   <div class="preg"><div class="kv"><div><b>${fD(et,{day:'numeric',month:'short',year:'numeric'})}</b><span>Errechneter Termin</span></div><div><b>${Math.min(100,Math.round(d/280*100))} %</b><span>geschafft</span></div></div>
   ${FRUIT[w]?`<div class="card"><h3>Dein Baby ist etwa so groß wie ${FRUIT[w]}</h3></div>`:''}
   <div class="card phase"><span class="tag" style="background:var(--ov)">${tri}. Trimester</span><p>${TT[tri]}</p><p class="hint">Der Termin wird nach der Naegele-Regel ab dem ersten Tag der letzten Periode (${fD(lmp)}) berechnet. Die Angaben deiner Frauenärztin haben Vorrang.</p></div>
@@ -481,11 +572,14 @@ function rIns(){
   const byP=k=>['mens','foll','fert','lut'].map(p=>{const v=ent.filter(x=>(x[2]===p||(p==='fert'&&x[2]==='ov'))&&x[1][k]!=null).map(x=>+x[1][k]);return[p,v.length?mean(v):null]});
   const en=byP('energy'),pa=byP('pain');
   const pbar=(arr,max,u)=>arr.map(([p,v])=>`<div class="bar"><span>${PH[p].n.replace('Fruchtbare Tage','Fruchtbar')}</span><div class="tr"><i style="width:${v==null?0:v/max*100}%;background:${PH[p].c}"></i></div><b>${v==null?'–':v.toFixed(1).replace('.',',')}</b></div>`).join('');
+  const fl=checks();
+  const chk=`<div class="card wide"><h3>Gesundheits-Check</h3><p class="muted small" style="margin:4px 0 6px">Abgleich deiner Einträge mit den Normwerten der FIGO (Internationaler Verband für Gynäkologie und Geburtshilfe)</p>${fl.map(f=>`<div class="flag"><i style="background:${f[0]?'var(--mens)':'var(--fert)'}"></i><span>${f[1]}</span></div>`).join('')}<p class="hint">Hinweise sind keine Diagnose. Sie helfen dir einzuschätzen, wann ein Gespräch mit deiner Frauenärztin oder deinem Frauenarzt sinnvoll ist. <a href="#wissen" style="color:inherit">Mehr dazu im Wissensbereich</a></p></div>`;
   // Zyklen für Temperaturkurve
   const opts=m.starts.slice(-6).reverse();if(!tSel||!opts.includes(tSel)){const tc=s=>Object.keys(days).filter(d=>d>=s&&days[d].temp&&diff(s,d)<45).length;tSel=opts.find(s=>tc(s)>=8)||opts[0]}
   $('#v-insights').innerHTML=`<div class="ins">
    <div class="wide"><h2>Dein Zyklus im Überblick</h2><p class="muted" style="margin:6px 0 14px">${reg}</p>
    <div class="kv"><div><b>${m.avgC} Tage</b><span>Ø Zykluslänge</span></div><div><b>${m.avgP} Tage</b><span>Ø Periodendauer</span></div><div><b>${range}</b><span>Spanne (letzte ${lens.length||0} Zyklen)</span></div><div><b>${m.starts.length}</b><span>erfasste Perioden</span></div></div></div>
+   ${chk}
    <div class="card wide"><div class="row" style="justify-content:space-between"><h3>Basaltemperatur</h3><select id="tsel" aria-label="Zyklus wählen">${opts.map(s=>`<option value="${s}" ${s===tSel?'selected':''}>Zyklus ab ${fD(s,{day:'numeric',month:'short',year:'numeric'})}</option>`).join('')}</select></div>
      <svg id="tchart" role="img" aria-label="Temperaturkurve"></svg><p class="hint" id="tinfo"></p></div>
    <div class="card"><h3>Zykluslängen</h3>${bars?`<div class="bars">${bars}</div><p class="hint">Rosé = Periode, Mauve = restlicher Zyklus.</p>`:'<p class="muted">Nach deinem zweiten erfassten Zyklus siehst du hier den Verlauf.</p>'}</div>
@@ -518,6 +612,79 @@ function drawT(){
 }
 const ro=new ResizeObserver(()=>{if(view==='insights')drawT()});ro.observe(document.body);
 
+function checks(){
+  const m=model(),{days,settings}=st(),t=m.t,out=[];
+  if(settings.mode==='schwanger')return[[0,'Im Schwangerschaftsmodus findet kein Zyklus-Check statt. Deine Vorsorgetermine in der Praxis haben Vorrang.']];
+  const L=m.lens.filter(x=>x.len<=90);
+  const sh=L.filter(x=>x.len<24),lo=L.filter(x=>x.len>38);
+  if(sh.length)out.push([1,`<b>${sh.length} ${sh.length>1?'Zyklen waren':'Zyklus war'} kürzer als 24 Tage.</b> Das gilt als häufige Blutung. Tritt das wiederholt auf, lass es abklären.`]);
+  if(lo.length&&settings.mode!=='peri')out.push([1,`<b>${lo.length} ${lo.length>1?'Zyklen waren':'Zyklus war'} länger als 38 Tage.</b> Seltene Blutungen können z. B. mit Stress, Schilddrüse oder PCOS zusammenhängen.`]);
+  const v=m.valid.map(x=>x.len);if(v.length>=3&&Math.max(...v)-Math.min(...v)>9&&settings.mode!=='peri')out.push([1,`<b>Deine Zykluslänge schwankt um ${Math.max(...v)-Math.min(...v)} Tage.</b> Als regelmäßig gelten Schwankungen bis etwa 7 bis 9 Tage.`]);
+  const lp=m.starts.filter(s=>m.plen[s]>8);if(lp.length)out.push([1,`<b>Mindestens eine Blutung dauerte länger als 8 Tage.</b> Das gilt als verlängerte Blutung.`]);
+  const pain=Object.keys(days).filter(d=>diff(d,t)<=120&&(days[d].pain||0)>=8).length;
+  if(pain>=2)out.push([1,`<b>An ${pain} Tagen hattest du sehr starke Schmerzen (8 oder mehr).</b> Starke Regelschmerzen, die den Alltag einschränken, sollten untersucht werden, zum Beispiel auf Endometriose.`]);
+  const inter=Object.keys(days).filter(d=>{const e=days[d];if(!e.flow||d>t)return false;const c=cyc(d);if(!c||c.pred)return false;return phase(d)!=='mens'&&!m.isF(d)&&diff(d,add(c.s,c.len))>3&&diff(c.s,d)>=(m.plen[c.s]||0)+2}).length;
+  if(inter>=2)out.push([1,`<b>Du hast ${inter} Blutungen außerhalb deiner Periode eingetragen.</b> Wiederkehrende Zwischenblutungen sollten abgeklärt werden.`]);
+  if(m.cur&&diff(m.cur,t)>=90&&settings.mode==='zyklus')out.push([1,'<b>Deine letzte Periode ist 90 Tage oder länger her.</b> Bleibt die Blutung bei vorher regelmäßigem Zyklus drei Monate aus, solltest du das ärztlich abklären lassen. Denk auch an einen Schwangerschaftstest.']);
+  const neg=['gereizt','traurig','ängstlich','antriebslos'];
+  const lutNeg=Object.keys(days).filter(d=>phase(d)==='lut'&&(days[d].mood||[]).some(x=>neg.includes(x))).length;
+  if(lutNeg>=6)out.push([1,`<b>Vor deiner Periode trägst du häufig gedrückte oder gereizte Stimmung ein (${lutNeg} Tage).</b> Belastet dich das stark, sprich es an. Eine schwere Form von PMS (PMDS) ist gut behandelbar.`]);
+  if(!out.length){
+    if(m.valid.length>=2)out.push([0,`Alles im Normbereich: Ø ${m.avgC} Tage Zyklus, Ø ${m.avgP} Tage Blutung, keine auffälligen Einträge.`]);
+    else out.push([0,'Für einen aussagekräftigen Check braucht Lunaria mindestens zwei vollständige Zyklen.']);
+  }
+  return out;
+}
+const SRC={figo:['FIGO-Normwerte (MSD Manual)','https://www.msdmanuals.com/professional/multimedia/table/normal-menstrual-parameters'],stat:['Physiology, Menstrual Cycle (StatPearls)','https://www.ncbi.nlm.nih.gov/books/NBK500020/'],wil:['Wilcox et al., BMJ 2000','https://pubmed.ncbi.nlm.nih.gov/11082086/'],sens:['Sensiplan (DocCheck Flexikon)','https://flexikon.doccheck.com/de/Sensiplan'],pms:['PMS (MSD Manual)','https://www.msdmanuals.com/de/heim/gesundheitsprobleme-von-frauen/menstruationsstörungen-und-anormale-uterusblutungen/prämenstruelles-syndrom-pms'],endo:['Endometriose (gesundheit.gv.at)','https://www.gesundheit.gv.at/krankheiten/sexualorgane/weibliche-sexualorgane/endometriose'],fol:['Folat und Folsäure (BfR)','https://www.bfr.bund.de/veroeffentlichung/fragen-und-antworten-zu-folat-und-folsaeure/'],gba:['Gebärmutterhalskrebs-Früherkennung (G-BA)','https://www.g-ba.de/themen/methodenbewertung/erwachsene/krebsfrueherkennung/gebaermutterhalskrebs-screening/'],wj:['Wechseljahre (gesund.bund.de)','https://gesund.bund.de/wechseljahre'],amen:['Amenorrhö (MSD Manual)','https://www.msdmanuals.com/de/profi/gynäkologie-und-geburtshilfe/menstruationsstörungen/amenorrhö']};
+const src=(...k)=>`<div class="src">Quelle: ${k.map(x=>`<a href="${SRC[x][1]}" target="_blank" rel="noopener">${SRC[x][0]}</a>`).join(', ')}</div>`;
+function rWissen(){
+  const W=[
+   ['mens','Was ist ein normaler Zyklus?',`<p>Die FIGO hat Normwerte für Frauen im gebärfähigen Alter festgelegt. Gezählt wird immer vom ersten Tag einer Blutung bis zum ersten Tag der nächsten.</p>
+    <div class="norm"><div><b>24–38 Tage</b><span>Zykluslänge</span></div><div><b>bis 7–9 Tage</b><span>Unterschied zwischen kürzestem und längstem Zyklus</span></div><div><b>bis 8 Tage</b><span>Dauer der Blutung</span></div><div><b>unter 80 ml</b><span>Blutverlust pro Periode</span></div></div>
+    <p>Die oft genannten 28 Tage sind nur ein Durchschnitt. Ein 26- oder 34-Tage-Zyklus ist genauso normal.</p>${src('figo','stat')}`],
+   ['mens','Wann solltest du zur Frauenärztin?',`<p>Lass dich untersuchen, wenn eines davon auf dich zutrifft:</p><ul>
+    <li>Deine Zyklen sind wiederholt kürzer als 24 oder länger als 38 Tage.</li>
+    <li>Die Blutung dauert länger als 8 Tage.</li>
+    <li>Die Blutung ist sehr stark: Du musst Binde oder Tampon innerhalb von 3 Stunden oder schneller wechseln, oder es gehen Blutklumpen größer als 2,5 cm ab.</li>
+    <li>Du hast Blutungen zwischen den Perioden oder nach dem Sex.</li>
+    <li>Die Periode bleibt aus: 3 Monate bei vorher regelmäßigem Zyklus, 6 Monate bei unregelmäßigem.</li>
+    <li>Regelschmerzen schränken deinen Alltag ein oder Schmerzmittel helfen nicht.</li>
+    <li>Stimmungstiefs vor der Periode belasten dich stark.</li>
+    <li>Du blutest, obwohl deine Wechseljahre seit über 12 Monaten abgeschlossen sind.</li></ul>
+    <div class="alarm"><b>Sofort Notruf 112:</b> sehr starke Blutung mit Schwindel oder Kreislaufproblemen, oder plötzliche heftige Unterbauchschmerzen, wenn eine Schwangerschaft möglich ist.</div>${src('figo','amen')}`],
+   ['foll','Die Hormone im Zyklus',`<p>Vier Hormone steuern deinen Zyklus im Zusammenspiel von Gehirn und Eierstöcken:</p><ul>
+    <li><b>FSH</b> (follikelstimulierendes Hormon) lässt zu Zyklusbeginn Eibläschen reifen.</li>
+    <li><b>Östrogen</b> wird vom wachsenden Follikel gebildet. Es baut die Gebärmutterschleimhaut auf und macht den Zervixschleim durchlässig für Spermien.</li>
+    <li><b>LH</b> (luteinisierendes Hormon) steigt kurz vor dem Eisprung steil an und löst ihn aus. Ovulationstests messen genau diesen Anstieg.</li>
+    <li><b>Progesteron</b> stammt aus dem Gelbkörper nach dem Eisprung. Es stabilisiert die Schleimhaut und hebt die Aufwachtemperatur.</li></ul>
+    <p>Auf der Startseite siehst du den schematischen Verlauf, angepasst an deinen aktuellen Zyklus.</p>${src('stat')}`],
+   ['fert','Fruchtbare Tage: was Studien zeigen',`<p>Eine Schwangerschaft ist an sechs Tagen pro Zyklus möglich: an den fünf Tagen vor dem Eisprung und am Tag des Eisprungs selbst.</p>
+    <p>Wann diese Tage liegen, schwankt stark. In einer Studie mit 221 Frauen lag das fruchtbare Fenster nur bei etwa 30 % komplett zwischen Zyklustag 10 und 17. Selbst bei regelmäßigem Zyklus kann es früher oder deutlich später liegen.</p>
+    <p><b>Für dich heißt das:</b> Die Prognosen in Lunaria beruhen auf deinen bisherigen Zyklen. Sie zeigen, wann es wahrscheinlich ist, nicht wann es sicher ist.</p>${src('wil')}`],
+   ['ov','Symptothermale Methode (NFP)',`<p>Bei der symptothermalen Methode beobachtest du zwei Körperzeichen: die Aufwachtemperatur und den Zervixschleim. Die in Deutschland entwickelte Methode Sensiplan erreicht bei strikter Anwendung der Regeln einen Pearl-Index von 0,4, vergleichbar mit der Pille.</p>
+    <p>Diese Sicherheit gilt aber nur, wenn die Regeln korrekt angewendet werden. Das lernst du in einem Kurs oder mit dem offiziellen Buch. Lunaria zeigt Temperaturanstieg und Schleim an, ist aber <b>keine geprüfte Verhütungsmethode</b>.</p>
+    <ul><li>Direkt nach dem Aufwachen messen, vor dem Aufstehen, immer zur ähnlichen Zeit.</li><li>Werte nach Krankheit, Alkohol oder kurzem Schlaf als Störfaktor markieren.</li><li>Immer an derselben Stelle messen (Mund, Vagina oder After).</li></ul>${src('sens')}`],
+   ['lut','PMS und PMDS',`<p>Beim prämenstruellen Syndrom (PMS) treten körperliche und psychische Beschwerden einige Tage vor der Periode auf und klingen meist kurz nach Blutungsbeginn ab. Typisch sind Reizbarkeit, Angst, Niedergeschlagenheit, Brustspannen und Kopfschmerzen.</p>
+    <p>Die prämenstruelle dysphorische Störung (PMDS) ist eine schwere Form, die Beruf, Freundschaften oder Partnerschaft deutlich beeinträchtigt. Etwa 2 bis 6 % der Frauen sind betroffen.</p>
+    <p><b>Was hilft bei der Diagnose:</b> ein Symptom-Tagebuch über mehrere Zyklen, also genau das, was du in Lunaria führst. Zeig deine Muster unter Insights in der Praxis.</p>${src('pms')}`],
+   ['mens','Endometriose',`<p>Bei Endometriose wächst Gewebe ähnlich der Gebärmutterschleimhaut außerhalb der Gebärmutter. Schätzungen gehen davon aus, dass weltweit etwa 10 von 100 Frauen im gebärfähigen Alter betroffen sind.</p>
+    <p>Das häufigste Anzeichen sind Unterleibsschmerzen, oft vor oder während der Periode. Weitere mögliche Zeichen sind Schmerzen beim Sex oder beim Toilettengang, starke Blutungen und ein unerfüllter Kinderwunsch. Fachleute vermuten, dass fast die Hälfte der Frauen mit stark schmerzhaften Regelblutungen eine Endometriose haben könnte.</p>
+    <p>Bis zur Diagnose vergehen oft Jahre. Starke Schmerzen sind nicht „normal“ und dürfen untersucht werden.</p>${src('endo')}`],
+   ['fert','Kinderwunsch: Folsäure',`<p>Frauen, die schwanger werden wollen oder könnten, sollten zusätzlich zur Ernährung täglich <b>400 Mikrogramm Folsäure</b> einnehmen. Das senkt das Risiko für Neuralrohrdefekte beim Kind.</p>
+    <p>Beginne damit mindestens vier Wochen vor einer Schwangerschaft und nimm sie bis zum Ende des ersten Schwangerschaftsdrittels.</p>${src('fol')}`],
+   ['foll','Vorsorge',`<p>In Deutschland übernehmen die gesetzlichen Krankenkassen die Früherkennung von Gebärmutterhalskrebs:</p><ul>
+    <li><b>20 bis 34 Jahre:</b> einmal jährlich Pap-Abstrich mit gynäkologischer Untersuchung.</li>
+    <li><b>Ab 35 Jahren:</b> alle drei Jahre ein Ko-Test aus Pap-Abstrich und HPV-Test, zusätzlich weiterhin jährlich eine gynäkologische Untersuchung.</li></ul>
+    <p>Die Teilnahme ist freiwillig. Trag dir den Termin am besten als Notiz in Lunaria ein.</p>${src('gba')}`],
+   ['lut','Perimenopause und Wechseljahre',`<p>Durch die sinkende Östrogenproduktion werden die Blutungen unregelmäßig und bleiben schließlich ganz aus, im Durchschnitt mit 51 Jahren. Die allerletzte Blutung heißt Menopause. Ob sie es war, weißt du erst im Nachhinein, nach 12 Monaten ohne Blutung.</p>
+    <p><b>Wichtig:</b> Bis dahin ist eine Schwangerschaft möglich. Ohne Kinderwunsch also weiter verhüten.</p>
+    <p>Typische Beschwerden sind Hitzewallungen, Nachtschweiß, Schlafprobleme und Stimmungsschwankungen. Wenn sie dich belasten, gibt es wirksame Behandlungen. Sprich das in der Praxis an. Im Modus „Perimenopause“ kannst du die Beschwerden gezielt erfassen.</p>${src('wj')}`]
+  ];
+  $('#v-wissen').innerHTML=`<div class="wiss"><div><h2>Wissen</h2><p class="muted" style="margin:6px 0 8px">Medizinisch geprüfte Grundlagen zu deinem Zyklus, mit Quellen. Diese Informationen ersetzen keine ärztliche Beratung.</p></div>
+  ${W.map((x,i)=>`<details ${i<2?'open':''}><summary><i style="background:${PH[x[0]].c}"></i>${x[1]}</summary><div class="bd">${x[2]}</div></details>`).join('')}
+  <div class="row"><a class="btn ghost" href="#heute" style="text-decoration:none">Zurück zur Startseite</a></div></div>`;
+}
+
 /* ---------- Mehr ---------- */
 function partner(){
   const m=model(),t=today(),{settings}=st();
@@ -530,6 +697,7 @@ function rMore(){
   const {settings}=st(),pp=partner(),pc={mens:['#d4466a','#b0335a'],foll:['#e9967a','#d4466a'],fert:['#9d88d6','#7f63cf'],ov:['#7f63cf','#5d45a8'],lut:['#cf7aa0','#a65485']}[pp?.ph||'lut'];
   const mb=(v,l)=>`<button data-mode="${v}" aria-pressed="${settings.mode===v}">${l}</button>`;
   $('#v-mehr').innerHTML=`<div class="more">
+  <a class="card" href="#wissen" style="text-decoration:none;color:inherit;grid-column:1/-1;display:flex;align-items:center;gap:14px"><span style="flex:1"><h3>Wissen</h3><span class="muted small">Normwerte, Warnzeichen, Hormone, PMS, Endometriose, Vorsorge und Wechseljahre, mit Quellen</span></span><span aria-hidden="true" style="font-size:26px;color:var(--acc)">›</span></a>
   <div class="card"><h3>Lebensphase</h3><p class="muted small">Passt Startseite, Symptome und Prognosen an deine Situation an.</p>
    <div class="seg">${mb('zyklus','Zyklus')}${mb('schwanger','Schwangerschaft')}${mb('peri','Perimenopause')}</div>
    ${settings.mode==='schwanger'?`<label class="chk" style="margin-top:12px">Erster Tag der letzten Periode <span class="fld"><input type="date" id="s-lmp" value="${settings.lmp||model().cur||''}"></span></label>`:''}
@@ -617,6 +785,7 @@ document.addEventListener('click',async ev=>{
     else{let nv=e[k]!=null&&String(e[k])===v?null:v;if(k==='energy'&&nv)nv=+nv;upd(k,nv)}
     const ne=st().days[sel]||{};g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',g.hasAttribute('data-multi')?(ne[k]||[]).includes(c.dataset.v):ne[k]!=null&&String(ne[k])===c.dataset.v));
     return}
+  if(b.dataset.pv){st().settings.pview=b.dataset.pv==='1';saveSettings();render();toast(st().settings.pview?'Partner-Modus an':'Ansicht für dich');return}
   if(b.dataset.mode){st().settings.mode=b.dataset.mode;if(b.dataset.mode==='schwanger'&&!st().settings.lmp)st().settings.lmp=model().cur;saveSettings();render();toast('Lebensphase geändert');return}
   const id=b.id;
   if(id==='o-go'){const s=$('#o-start').value;if(!s){toast('Bitte wähle ein Datum');return}
